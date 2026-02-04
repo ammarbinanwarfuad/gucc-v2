@@ -1,7 +1,7 @@
 import Image from "next/image";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { dbConnect } from "@/lib/db/mongoose";
 import { Collaboration } from "@/models/Collaboration";
 
@@ -74,7 +74,7 @@ export default async function CollaborationsPage() {
               Want to Collaborate?
             </h2>
             <p className="mx-auto max-w-[600px] text-muted-foreground">
-              We're always open to new partnerships that align with our mission of empowering students in technology.
+              We&apos;re always open to new partnerships that align with our mission of empowering students in technology.
             </p>
             <Button asChild size="lg">
               <a href="mailto:gucc@green.edu.bd">Get in Touch</a>

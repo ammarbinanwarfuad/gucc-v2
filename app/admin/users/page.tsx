@@ -248,8 +248,8 @@ export default function AdminUsersPage() {
                 </Label>
                 <Select
                   value={formData.role}
-                  onValueChange={(value: any) =>
-                    setFormData({ ...formData, role: value })
+                  onValueChange={(value) =>
+                    setFormData({ ...formData, role: value as "user" | "moderator" | "superadmin" })
                   }
                 >
                   <SelectTrigger className="w-full">
@@ -357,8 +357,8 @@ export default function AdminUsersPage() {
                                 Select New Role
                               </Label>
                               <Select
-                                defaultValue={user.roles[0]}
-                                onValueChange={(value) => handleUpdateRole(user._id, value)}
+                                value={user.roles[0]}
+                                onValueChange={(value) => handleUpdateRole(user._id, value as "user" | "moderator" | "superadmin")}
                               >
                                 <SelectTrigger className="w-full">
                                   <SelectValue />

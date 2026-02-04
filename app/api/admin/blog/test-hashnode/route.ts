@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../../auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth/authOptions";
 import { gqlClient } from "@/lib/blog/gql";
 import { getPosts } from "@/lib/blog/queries";
 
@@ -23,10 +23,10 @@ export async function GET() {
       host: hashnodeHost,
       response: response,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error testing Hashnode API:", error);
     return NextResponse.json(
-      { error: error.message || "Failed to test Hashnode API" },
+      { error: error instanceof Error ? error.message : "Failed to test Hashnode API" },
       { status: 500 }
     );
   }

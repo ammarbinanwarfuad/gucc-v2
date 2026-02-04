@@ -37,6 +37,7 @@ interface Event {
   category?: string;
   organizer?: string;
   guest?: string;
+  chiefGuest?: string;
   participants?: number;
   ticketInfo?: string;
   link?: string;
@@ -177,9 +178,9 @@ export default function AdminEventsPage() {
       category: event.category || "",
       organizer: event.organizer || "Green University Computer Club",
       chiefGuest: event.chiefGuest || "",
-      otherGuestsStructured: (event as any).otherGuestsStructured || [],
-      participantsPresent: (event as any).participantsPresent || 0,
-      participantsTotal: (event as any).participantsTotal || 0,
+      otherGuestsStructured: (event as { otherGuestsStructured?: Array<{ name: string; designation: string }> }).otherGuestsStructured || [],
+      participantsPresent: (event as { participantsPresent?: number }).participantsPresent || 0,
+      participantsTotal: (event as { participantsTotal?: number }).participantsTotal || 0,
       ticketInfo: event.ticketInfo || "",
       link: event.link || "",
     });
@@ -435,7 +436,7 @@ export default function AdminEventsPage() {
                 
                 {formData.otherGuestsStructured.length === 0 && (
                   <p className="text-sm text-muted-foreground text-center py-4 border border-dashed rounded-lg">
-                    No guests added yet. Click "Add Guest" to add guests.
+                    No guests added yet. Click &ldquo;Add Guest&rdquo; to add guests.
                   </p>
                 )}
               </div>

@@ -7,8 +7,7 @@ import { useState, useEffect } from "react";
 import { EventCard } from "./components";
 
 export default function EventsPage() {
-  const [events, setEvents] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [events, setEvents] = useState<Array<Record<string, unknown>>>([]);
   
   useEffect(() => {
     async function fetchEvents() {
@@ -20,8 +19,6 @@ export default function EventsPage() {
         }
       } catch (error) {
         console.error('Error fetching events:', error);
-      } finally {
-        setIsLoading(false);
       }
     }
     fetchEvents();

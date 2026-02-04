@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../../auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth/authOptions";
 import { dbConnect } from "@/lib/db/mongoose";
 import { BlogPost } from "@/models/BlogPost";
 import { gqlClient } from "@/lib/blog/gql";
@@ -63,7 +63,7 @@ export async function POST() {
       
       try {
         // Check if post already exists by hashnodeId or slug
-        let existingPost = await BlogPost.findOne({ 
+        const existingPost = await BlogPost.findOne({ 
           $or: [
             { hashnodeId: post.id },
             { slug: post.slug }
@@ -103,9 +103,9 @@ export async function POST() {
           syncedCount++;
           console.log(`Synced: ${post.title}`);
         }
-      } catch (error: any) {
+      } catch (error) {
         console.error(`Error syncing post ${post.title}:`, error);
-        console.error(`Error details:`, error.message);
+        console.error(`Error details:`, error instanceof Error ? error.message : String(error));
         skippedCount++;
       }
     }

@@ -84,6 +84,14 @@ export async function generateMetadata({
   }
 }
 
+async function fetchBlogPost(slug: string) {
+  const host = process.env.HASHNODE_HOST || "gucc.hashnode.dev";
+  const response = await gqlClient<PostResponse>(queries.getPostBySlug(host))({
+    slug,
+  });
+  return response.data.publication.post;
+}
+
 export default async function BlogPost({
   params,
 }: {
@@ -91,41 +99,17 @@ export default async function BlogPost({
 }) {
   const slug = (await params).slug;
   
+  let post;
+  let error = false;
+  
   try {
-    const host = process.env.HASHNODE_HOST || "gucc.hashnode.dev";
-    const response = await gqlClient<PostResponse>(queries.getPostBySlug(host))({
-      slug,
-    });
-    const post = response.data.publication.post;
+    post = await fetchBlogPost(slug);
+  } catch (err) {
+    console.warn('Failed to fetch blog post from Hashnode API:', err);
+    error = true;
+  }
 
-    if (!post || !post.content) {
-      return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-          <div className="container mx-auto px-4 py-12 max-w-4xl">
-            <div className="w-full max-w-2xl mx-auto space-y-8">
-              <h1 className="text-4xl font-bold mb-4 text-black dark:text-white">
-                Post Not Found
-              </h1>
-              <p className="text-lg text-neutral-600 dark:text-neutral-400">
-                The post you're looking for doesn't exist.
-              </p>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    const mdx = await mdxToHtml(post.content.markdown);
-
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-        <div className="container mx-auto px-4 py-12 max-w-4xl">
-          <PostContent post={post} mdx={mdx} />
-        </div>
-      </div>
-    );
-  } catch (error) {
-    console.warn('Failed to fetch blog post from Hashnode API:', error);
+  if (error) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
         <div className="container mx-auto px-4 py-12 max-w-4xl">
@@ -134,11 +118,38 @@ export default async function BlogPost({
               Service Temporarily Unavailable
             </h1>
             <p className="text-lg text-neutral-600 dark:text-neutral-400">
-              We're unable to fetch blog content at the moment. Please try again later.
+              We&apos;re unable to fetch blog content at the moment. Please try again later.
             </p>
           </div>
         </div>
       </div>
     );
   }
+
+  if (!post || !post.content) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+        <div className="container mx-auto px-4 py-12 max-w-4xl">
+          <div className="w-full max-w-2xl mx-auto space-y-8">
+            <h1 className="text-4xl font-bold mb-4 text-black dark:text-white">
+              Post Not Found
+            </h1>
+            <p className="text-lg text-neutral-600 dark:text-neutral-400">
+              The post you&apos;re looking for doesn&apos;t exist.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const mdx = await mdxToHtml(post.content.markdown);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <div className="container mx-auto px-4 py-12 max-w-4xl">
+        <PostContent post={post} mdx={mdx} />
+      </div>
+    </div>
+  );
 }

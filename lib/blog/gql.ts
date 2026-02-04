@@ -2,7 +2,7 @@ const HASHNODE_GQL_URL = 'https://gql.hashnode.com';
 
 export const gqlClient =
   <T = unknown>(query: TemplateStringsArray | string) =>
-  async (variables: Record<string, any> = {}) => {
+  async (variables: Record<string, unknown> = {}) => {
     const queryStr = query;
 
     const response = await fetch(HASHNODE_GQL_URL, {

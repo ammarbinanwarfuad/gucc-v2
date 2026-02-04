@@ -240,14 +240,14 @@ export default function HackathonAnnouncement() {
               </span>
             </h1>
             <p className="text-lg sm:text-xl md:text-2xl text-gray-600 dark:text-gray-300 font-semibold">
-              🌟 Bangladesh's Premier AI Competition
+              🌟 Bangladesh&apos;s Premier AI Competition
             </p>
           </div>
 
           {/* Enhanced Description */}
           <p className="mx-auto max-w-4xl text-base md:text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
             Join <span className="font-bold text-green-600 dark:text-green-400">{`${HACKATHON.participantsExpected}+`} brilliant minds</span> from{' '}
-            <span className="font-bold text-blue-600 dark:text-blue-400">{`${HACKATHON.universitiesCount}+`} universities</span> in Bangladesh's most prestigious AI hackathon.
+            <span className="font-bold text-blue-600 dark:text-blue-400">{`${HACKATHON.universitiesCount}+`} universities</span> in Bangladesh&apos;s most prestigious AI hackathon.
             Compete for <span className="font-bold text-yellow-600 dark:text-yellow-400">${HACKATHON.prizePoolUSD} USD prizes</span>,{' '}
             <span className="font-bold text-purple-600 dark:text-purple-400">{HACKATHON.jobOffers} remote job opportunities</span>, and premium AI enablement{' '}
             <span className="font-bold text-emerald-600 dark:text-emerald-400">powered by SmythOS</span>.
@@ -712,7 +712,7 @@ export default function HackathonAnnouncement() {
                 🚀 Ready to Shape the Future of AI?
               </h3>
               <p className="text-muted-foreground mb-6 max-w-2xl mx-auto text-base leading-relaxed font-medium">
-                Don't miss this incredible opportunity to showcase your skills, learn from the best, 
+                Don&apos;t miss this incredible opportunity to showcase your skills, learn from the best, 
                 and make your mark in the AI revolution. Join 800+ brilliant minds!
               </p>
               

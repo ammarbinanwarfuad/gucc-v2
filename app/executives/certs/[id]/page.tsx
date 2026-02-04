@@ -2,29 +2,15 @@
 
 import executivesData from "../../../../data/executives.json";
 import Certificate from "./certificate";
-import localFont from "next/font/local";
 import { useRef, useState } from "react";
 import styles from "./certificates.module.css";
 
-// Use system fonts instead of Google Fonts to avoid network requests
-const systemSansClassName = "font-sans";
-const systemSerifClassName = "font-serif";
-
-const engravers_old_english = localFont({
-  src: [
-    {
-      path: "./engravers-old-english.ttf",
-      weight: "400",
-      style: "normal",
-    },
-  ],
-});
 
 interface Executive {
   position: string;
   name: string;
   studentId?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface ProcessedExecutive {
@@ -67,10 +53,6 @@ export default function ProfilePage() {
       }
 
       // Create HTML content for printing
-      const certificatesHtml = Array.from(certificateElements)
-        .map(element => element.outerHTML)
-        .join('');
-
       const printHtml = `
         <!DOCTYPE html>
         <html>
@@ -197,7 +179,7 @@ export default function ProfilePage() {
   const executiveMap = new Map<string, { name: string; positions: string[]; studentId?: string }>();
 
   // Process 2023 data (only merged)
-  const year2023 = executivesData.find((data: any) => data.year === "2023");
+  const year2023 = executivesData.find((data: { year: string }) => data.year === "2023");
   if (year2023?.campuses?.merged?.studentExecutives) {
     year2023.campuses.merged.studentExecutives.forEach((exec: Executive) => {
       if (exec.studentId) {
@@ -218,7 +200,7 @@ export default function ProfilePage() {
   }
 
   // Process 2024 data (GUCC wing only, not VGS)
-  const year2024 = executivesData.find((data: any) => data.year === "2024");
+  const year2024 = executivesData.find((data: { year: string }) => data.year === "2024");
   if (year2024?.studentExecutives) {
     year2024.studentExecutives.forEach((exec: Executive) => {
       if (exec.studentId) {

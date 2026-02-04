@@ -21,7 +21,7 @@ export function EventCard({
   index: number;
 }) {
   // Use slug from API if available, otherwise generate from name
-  const slug = (event as any).slug || event.name
+  const slug = (event as { slug?: string }).slug || event.name
     .toLowerCase()
     .replace(/\s+/g, "-")
     .replace(/[^\w-]+/g, "");
@@ -31,7 +31,6 @@ export function EventCard({
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const isUpcoming = eventDate >= today;
-  const isPast = eventDate < today;
 
   return (
     <Card className="group overflow-hidden flex flex-col h-full transition-all duration-300 hover:shadow-lg border-border/50 hover:border-border">
@@ -39,7 +38,7 @@ export function EventCard({
       <div className="relative h-52 w-full overflow-hidden">
         <Link href={`/events/${slug}`} className="block h-full">
           <Image
-            src={(event as any).banner || `/events/${event.sl}.jpg`}
+            src={(event as { banner?: string }).banner || `/events/${event.sl}.jpg`}
             alt={event.name}
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-105"

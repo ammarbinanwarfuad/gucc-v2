@@ -38,7 +38,6 @@ interface Moderator {
 export default function AdminModeratorsPage() {
   const { data: session } = useSession();
   const [moderators, setModerators] = useState<Moderator[]>([]);
-  const [editingModerator, setEditingModerator] = useState<Moderator | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{ isOpen: boolean; modId: string | null }>({ isOpen: false, modId: null });
   const [isLoading, setIsLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);

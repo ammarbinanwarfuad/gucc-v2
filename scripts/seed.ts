@@ -30,7 +30,7 @@ async function seed() {
 
     // Seed Events
     console.log("📅 Seeding events...");
-    const eventPromises = eventsData.map((event: any, index: number) => {
+    const eventPromises = (eventsData as Array<{ slug?: string; name: string; title?: string; description?: string; date: string; location?: string; banner?: string; image?: string; links?: string[] }>).map((event, index: number) => {
       const baseSlug = (event.slug || event.name).toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "");
       const uniqueSlug = `${baseSlug}-${index + 1}`;
       
@@ -49,8 +49,8 @@ async function seed() {
 
     // Seed Contests
     console.log("🏆 Seeding contests...");
-    const contests = (contestsData as any).contests || [];
-    const contestPromises = contests.map((contest: any, index: number) => {
+    const contests = (contestsData as { contests?: unknown[] }).contests || [];
+    const contestPromises = (contests as Array<{ id?: string; title: string; timestamp: string; type: string; teams?: unknown[]; contestLink?: string; problemsetLink?: string; standingsLink?: string; editorialLink?: string; practiceLink?: string; }>).map((contest, index: number) => {
       const uniqueSlug = `contest-${contest.id || index + 1}-${Date.now() + index}`;
       
       return Contest.create({
@@ -88,7 +88,7 @@ async function seed() {
     if (fs.existsSync(formsPath)) {
       console.log("📝 Seeding form links...");
       const formsData = JSON.parse(fs.readFileSync(formsPath, "utf-8"));
-      const formPromises = formsData.map((form: any) => {
+      const formPromises = formsData.map((form: { title: string; slug: string; url: string }) => {
         return FormLink.create({
           title: form.title,
           slug: form.slug,

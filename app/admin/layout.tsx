@@ -1,8 +1,8 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { authOptions } from "../api/auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth/authOptions";
 import AdminSidebar from "./components/AdminSidebar";
-import AdminHeader from "./components/AdminHeader";
+import AdminTopbar from "./components/AdminTopbar";
 
 export default async function AdminLayout({
   children,
@@ -15,18 +15,24 @@ export default async function AdminLayout({
     redirect("/auth/login");
   }
 
-  const user = session.user as any;
+  const user = session.user as { roles?: string[]; name?: string; email?: string; [key: string]: unknown };
   const isModerator = user.roles?.includes("moderator") || user.roles?.includes("superadmin");
 
   if (!isModerator) {
     redirect("/");
   }
 
+  // Ensure roles is always an array for components
+  const userWithRoles = {
+    ...user,
+    roles: user.roles || []
+  };
+
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
-      <AdminSidebar user={user} />
+      <AdminSidebar user={userWithRoles} />
       <div className="flex-1 flex flex-col overflow-hidden">
-        <AdminHeader user={user} />
+        <AdminTopbar user={userWithRoles} />
         <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 dark:bg-gray-900 p-4 md:p-6">
           {children}
         </main>

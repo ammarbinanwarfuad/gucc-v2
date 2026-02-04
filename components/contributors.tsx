@@ -105,7 +105,7 @@ export function Contributors() {
     if (contributors.length === 0) {
       getContributors().then(setContributors);
     }
-  }, []);
+  }, [contributors.length]);
 
   return <ContributorsWrapper contributors={contributors} />;
 }

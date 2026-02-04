@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth/authOptions";
 import { dbConnect } from "@/lib/db/mongoose";
 import { Media } from "@/models/Media";
 
@@ -30,8 +30,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { url, name } = body;
+    const formData = await request.formData();
+    const { url, name } = Object.fromEntries(formData);
 
     await dbConnect();
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       publicId: `manual-${Date.now()}`,
       name: name || url.split("/").pop() || "Untitled",
       type: "image",
-      uploadedBy: (session.user as any).email,
+      uploadedBy: (session.user as { email?: string }).email || 'unknown',
     });
 
     return NextResponse.json(media, { status: 201 });

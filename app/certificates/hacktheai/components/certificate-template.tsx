@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, memo } from 'react'
+import { useRef, useState, memo } from 'react'
 
 interface CertificateProps {
   name: string
@@ -15,11 +15,6 @@ interface CertificateProps {
 export const CertificateTemplate = memo(function CertificateTemplate(props: CertificateProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [svgLoaded, setSvgLoaded] = useState(false)
-
-  useEffect(() => {
-    // Load SVG as image for background, then overlay text
-    setSvgLoaded(true)
-  }, [])
 
   const genderText =
     props.gender === 'his' ? 'his' : props.gender === 'her' ? 'her' : 'their'

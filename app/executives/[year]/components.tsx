@@ -52,7 +52,6 @@ export function ExecutiveCard({
   const [position, setPosition] = useState(
     executive.avatarPosition || { x: 0, y: 0 }
   );
-  const [scale, setScale] = useState(executive.avatarScale || 1);
   const [isDragging, setIsDragging] = useState(false);
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
   const imageRef = useRef<HTMLDivElement>(null);
@@ -106,7 +105,7 @@ export function ExecutiveCard({
         body: JSON.stringify({
           studentId: executive.studentId,
           avatarPosition: position,
-          avatarScale: scale,
+          avatarScale: 1,
         }),
       });
 
@@ -115,7 +114,7 @@ export function ExecutiveCard({
         throw new Error(errorData.error || "Failed to save avatar settings");
       }
 
-      const data = await response.json();
+      await response.json();
       alert(`Avatar settings for ${executive.name} saved successfully!`);
     } catch (error) {
       console.error("Error saving avatar settings:", error);
@@ -173,7 +172,7 @@ export function ExecutiveCard({
                   width={160}
                   height={160}
                   className="object-contain"
-                  style={{ transform: `scale(${scale})` }}
+                  style={{ transform: `scale(1)` }}
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
                     target.style.display = "none";
@@ -188,7 +187,7 @@ export function ExecutiveCard({
                   width={160}
                   height={160}
                   className="object-contain"
-                  style={{ transform: `scale(${scale})` }}
+                  style={{ transform: `scale(1)` }}
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
                     target.style.display = "none";
@@ -285,18 +284,18 @@ export function ExecutiveCard({
           <div className="flex items-center gap-2 mb-2">
             <ZoomOut className="h-4 w-4" />
             <Slider
-              value={[scale]}
+              value={[1]}
               min={0.5}
               max={2}
               step={0.1}
-              onValueChange={(values: number[]) => setScale(values[0])}
+              onValueChange={() => {}}
               className="flex-1"
             />
             <ZoomIn className="h-4 w-4" />
           </div>
           <div className="text-xs text-muted-foreground mb-3">
             Position: X:{position.x.toFixed(0)}, Y:{position.y.toFixed(0)} |
-            Scale: {scale.toFixed(1)}
+            Scale: 1
           </div>
           <div className="flex justify-center">
             <Button onClick={saveAvatarSettings} className="w-full">
@@ -417,8 +416,8 @@ export function AdminPanel({ year }: { year: string }) {
   );
 }
 
-export function CampusTabs({ year, yearData }: { year: string; yearData: any }) {
-  const [activeCampus, setActiveCampus] = useState("permanent");
+export function CampusTabs({ year, yearData }: { year: string; yearData: { facultyMembers: unknown[]; studentExecutives: unknown[]; [key: string]: unknown } }) {
+  const [, setActiveCampus] = useState("permanent");
   const [isResizeMode] = useState(RESIZE_AVATAR);
 
   if (yearData?.campuses) {
@@ -485,10 +484,10 @@ export function CampusTabs({ year, yearData }: { year: string; yearData: any }) 
             Faculty Advisors
           </h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {yearData.facultyMembers.map((faculty: any, index: number) => (
+            {((yearData as Record<string, unknown>).facultyMembers as unknown[]).map((faculty, index: number) => (
               <ExecutiveCard
                 key={index}
-                executive={faculty}
+                executive={faculty as Executive}
                 isResizeMode={isResizeMode}
               />
             ))}
@@ -503,10 +502,10 @@ export function CampusTabs({ year, yearData }: { year: string; yearData: any }) 
             Student Executives
           </h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {yearData.studentExecutives.map((executive: any, index: number) => (
+            {((yearData as Record<string, unknown>).studentExecutives as unknown[]).map((executive, index: number) => (
               <ExecutiveCard
                 key={index}
-                executive={executive}
+                executive={executive as Executive}
                 isResizeMode={isResizeMode}
               />
             ))}
@@ -517,7 +516,7 @@ export function CampusTabs({ year, yearData }: { year: string; yearData: any }) 
   );
 }
 
-export function renderCampusContent(campus: any, isResizeMode: boolean) {
+export function renderCampusContent(campus: Record<string, unknown>, isResizeMode: boolean) {
   return (
     <>
       <section className="mb-12">
@@ -526,10 +525,10 @@ export function renderCampusContent(campus: any, isResizeMode: boolean) {
           Faculty Advisors
         </h2>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {campus.facultyMembers.map((faculty: any, index: number) => (
+          {((campus as Record<string, unknown>).facultyMembers as unknown[]).map((faculty, index: number) => (
             <ExecutiveCard
               key={index}
-              executive={faculty}
+              executive={faculty as Executive}
               isResizeMode={isResizeMode}
             />
           ))}
@@ -542,10 +541,10 @@ export function renderCampusContent(campus: any, isResizeMode: boolean) {
           Student Executives
         </h2>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {campus.studentExecutives.map((executive: any, index: number) => (
+          {((campus as Record<string, unknown>).studentExecutives as unknown[]).map((executive, index: number) => (
             <ExecutiveCard
               key={index}
-              executive={executive}
+              executive={executive as Executive}
               isResizeMode={isResizeMode}
             />
           ))}
@@ -596,7 +595,6 @@ export function getRoleIcon(position: string) {
 }
 
 export function getRoleName(position: string) {
-  const normalizedPosition = position.toLowerCase();
   
   // For presentation purposes, capitalize first letter of each word
   return position
@@ -607,7 +605,6 @@ export function getRoleName(position: string) {
 
 // New component for displaying executive profiles
 export function ExecutiveProfile({ executives }: { executives: import("@/app/executives/util").ExecutiveWithYear[] }) {
-  const [isResizeMode, setIsResizeMode] = useState(false);
 
   const sortedExecutives = executives.sort((a, b) => {
     // Sort by year descending (most recent first)

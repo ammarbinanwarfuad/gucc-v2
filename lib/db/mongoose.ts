@@ -11,10 +11,13 @@ interface MongooseCache {
   promise: Promise<typeof mongoose> | null;
 }
 
-let cached = (global as any).mongoose as MongooseCache | undefined;
+let cached = (global as Record<string, unknown>).mongoose as MongooseCache | undefined;
 
 if (!cached) {
-  cached = (global as any).mongoose = { conn: null, promise: null };
+  cached = (global as Record<string, unknown>).mongoose = {
+    conn: null,
+    promise: null,
+  };
 }
 
 export async function dbConnect(): Promise<typeof mongoose> {

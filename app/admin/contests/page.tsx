@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Table,
   TableBody,
@@ -31,7 +30,7 @@ interface Contest {
   slug: string;
   timestamp: string;
   type: string;
-  teams: any[];
+  teams: Array<{ name: string; members: string[]; rank?: number }>;
 }
 
 export default function AdminContestsPage() {
@@ -117,9 +116,9 @@ export default function AdminContestsPage() {
     setFormData({
       title: contest.title,
       type: contest.type,
-      contestType: (contest as any).contestType || "",
+      contestType: (contest as Contest & { contestType?: string }).contestType || "",
       timestamp: contest.timestamp.split("T")[0],
-      teams: contest.teams?.length > 0 ? contest.teams.map(t => t.name).join(", ") : "",
+      teams: contest.teams && contest.teams.length > 0 ? contest.teams.map(t => t.name).join(", ") : "",
       bestRank: contest.teams?.length > 0 && contest.teams[0].rank ? contest.teams[0].rank.toString() : "",
     });
     setIsDialogOpen(true);

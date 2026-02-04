@@ -52,7 +52,7 @@ export default function AdminMediaPage() {
     }
   }
 
-  async function handleUpload(url: string) {
+  async function handleUpload() {
     // Refresh the media list to show the newly uploaded file
     fetchMedia();
   }
@@ -218,7 +218,7 @@ export default function AdminMediaPage() {
       ) : mediaItems.length > 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-gray-500">No media found matching "{searchQuery}"</p>
+            <p className="text-gray-500">No media found matching &ldquo;{searchQuery}&rdquo;</p>
           </CardContent>
         </Card>
       ) : (
@@ -238,7 +238,7 @@ export default function AdminMediaPage() {
           <p>✅ Upload files or paste image URLs directly</p>
           <p>✅ All Cloudinary uploads are automatically optimized</p>
           <p>✅ All uploads from any admin page appear here</p>
-          <p>✅ Click "Copy" to get the URL for use in your content</p>
+          <p>✅ Click &ldquo;Copy&rdquo; to get the URL for use in your content</p>
           <p>
             📚 Cloudinary Docs:{" "}
             <a

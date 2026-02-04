@@ -35,12 +35,12 @@ interface Collaboration {
   description: string;
   order?: number;
   isFeatured?: boolean;
+  createdAt?: string;
 }
 
 export default function AdminCollaborationsPage() {
   const [collaborations, setCollaborations] = useState<Collaboration[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{ isOpen: boolean; collabId: string | null }>({ isOpen: false, collabId: null });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCollab, setEditingCollab] = useState<Collaboration | null>(null);
@@ -305,7 +305,7 @@ export default function AdminCollaborationsPage() {
                     )}
                   </TableCell>
                   <TableCell>
-                    {new Date((collab as any).createdAt).toLocaleDateString()}
+                    {collab.createdAt ? new Date(collab.createdAt).toLocaleDateString() : 'N/A'}
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button

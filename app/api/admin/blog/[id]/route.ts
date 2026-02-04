@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../../auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth/authOptions";
 import { dbConnect } from "@/lib/db/mongoose";
 import { BlogPost } from "@/models/BlogPost";
 
@@ -19,7 +19,7 @@ export async function PUT(
 
     await dbConnect();
 
-    const updateData: any = {
+    const updateData: Record<string, unknown> = {
       title,
       summary,
       content,

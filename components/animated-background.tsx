@@ -127,10 +127,11 @@ export const AnimatedBackground = () => {
 
     // Cleanup
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
+      const container = containerRef.current;
+      container?.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
       observer.disconnect();
-      containerRef.current?.removeChild(renderer.domElement);
+      container?.removeChild(renderer.domElement);
       scene.remove(particlesMesh);
       scene.remove(particlesMesh2);
       particlesGeometry.dispose();

@@ -8,52 +8,62 @@ export default function GUCCDayGreeting() {
   const [isVisible, setIsVisible] = useState(true);
   const [showConfetti, setShowConfetti] = useState(true);
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
-  const [floatingIcons, setFloatingIcons] = useState<number[]>([]);
+  const [floatingIcons] = useState<number[]>(() => Array.from({ length: 12 }, (_, i) => i));
   const [fireworks, setFireworks] = useState<Array<{ id: number; x: number; y: number }>>([]);
-  const [isMounted, setIsMounted] = useState(false);
+  const [isMounted] = useState(true);
 
   useEffect(() => {
-    setIsMounted(true);
-    
-    setWindowSize({
-      width: window.innerWidth,
-      height: window.innerHeight,
-    });
+    let mounted = true;
+
+    // Initialize window size on mount
+    const initSize = () => {
+      if (mounted) {
+        setWindowSize({
+          width: window.innerWidth,
+          height: window.innerHeight,
+        });
+      }
+    };
+    initSize();
 
     const handleResize = () => {
-      setWindowSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
+      if (mounted) {
+        setWindowSize({
+          width: window.innerWidth,
+          height: window.innerHeight,
+        });
+      }
     };
 
     window.addEventListener("resize", handleResize);
 
     // Stop confetti after 10 seconds
     const timer = setTimeout(() => {
-      setShowConfetti(false);
+      if (mounted) {
+        setShowConfetti(false);
+      }
     }, 10000);
-
-    // Generate floating icons
-    const icons = Array.from({ length: 12 }, (_, i) => i);
-    setFloatingIcons(icons);
 
     // Generate fireworks at random intervals
     const fireworkInterval = setInterval(() => {
-      const newFirework = {
-        id: Date.now() + Math.random(),
-        x: Math.random() * 80 + 10, // 10-90% from left
-        y: Math.random() * 60 + 10, // 10-70% from top
-      };
-      setFireworks(prev => [...prev, newFirework]);
-      
-      // Remove firework after animation completes
-      setTimeout(() => {
-        setFireworks(prev => prev.filter(fw => fw.id !== newFirework.id));
-      }, 2000);
-    }, 1500); // New firework every 1.5 seconds
+      if (mounted) {
+        const newFirework = {
+          id: Date.now() + Math.random(),
+          x: Math.random() * 80 + 10,
+          y: Math.random() * 60 + 10,
+        };
+        setFireworks(prev => [...prev, newFirework]);
+        
+        setTimeout(() => {
+          if (mounted) {
+            setFireworks(prev => prev.filter(fw => fw.id !== newFirework.id));
+          }
+        }, 2000);
+      }
+    }, 1500);
 
     return () => {
+      mounted = false;
       window.removeEventListener("resize", handleResize);
       clearTimeout(timer);
       clearInterval(fireworkInterval);
@@ -301,7 +311,7 @@ export default function GUCCDayGreeting() {
 
             <p className="text-base md:text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-xl mx-auto animate-in slide-in-from-bottom-4 duration-700 delay-700">
               Thank you to all our members, supporters, and the amazing community who made this journey unforgettable. 
-              Here's to many more years of inspiring minds and building the future! 💚
+              Here&apos;s to many more years of inspiring minds and building the future! 💚
             </p>
 
             {/* Date with animated border */}

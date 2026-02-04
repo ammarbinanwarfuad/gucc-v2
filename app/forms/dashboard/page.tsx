@@ -17,7 +17,7 @@ interface Form {
 
 export default function FormsDashboard() {
   const router = useRouter()
-  const [username, setUsername] = useState("Admin")
+  const [username] = useState("Admin")
   const [forms, setForms] = useState<Form[]>([])
   const [filtered, setFiltered] = useState<Form[]>([])
   const [search, setSearch] = useState("")
@@ -40,12 +40,27 @@ export default function FormsDashboard() {
   }, [router])
 
   useEffect(() => {
-    if (!search) return setFiltered(forms)
-    const q = search.toLowerCase()
-    setFiltered(forms.filter(f =>
-      f.title.toLowerCase().includes(q) ||
-      f.slug.toLowerCase().includes(q)
-    ))
+    let mounted = true;
+    
+    const filterForms = () => {
+      if (!mounted) return;
+      
+      if (!search) {
+        setFiltered(forms)
+        return
+      }
+      const q = search.toLowerCase()
+      setFiltered(forms.filter(f =>
+        f.title.toLowerCase().includes(q) ||
+        f.slug.toLowerCase().includes(q)
+      ))
+    }
+    
+    filterForms()
+    
+    return () => {
+      mounted = false;
+    }
   }, [search, forms])
 
   const addForm = async () => {

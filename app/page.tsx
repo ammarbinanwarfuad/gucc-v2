@@ -206,7 +206,7 @@ export default async function Home() {
 
 
       {/* Messages from Our Chairperson Section - Dynamic */}
-      {messages.filter((m: any) => m.authorRole === 'chairperson').length > 0 && (
+      {messages.filter((m) => m.authorRole === 'chairperson').length > 0 && (
         <section className="w-full py-12 md:py-16 lg:py-20">
           <div className="container px-4 md:px-6">
             <div className="text-center space-y-4">
@@ -219,9 +219,9 @@ export default async function Home() {
             </div>
             <div className="flex flex-wrap justify-center gap-6 mt-10">
               {messages
-                .filter((message: any) => message.authorRole === 'chairperson')
-                .sort((a: any, b: any) => (a.priority || 0) - (b.priority || 0))
-                .map((message: any) => {
+                .filter((message) => message.authorRole === 'chairperson')
+                .sort((a, b) => (a.priority || 0) - (b.priority || 0))
+                .map((message) => {
                   const initials = message.authorName
                     .split(' ')
                     .map((n: string) => n[0])
@@ -242,7 +242,7 @@ export default async function Home() {
                           <h3 className="font-bold text-xl mt-5">{message.authorName}</h3>
                           <p className="text-sm text-muted-foreground mt-1">Chairperson, Department of CSE</p>
                           <blockquote className="text-sm italic leading-relaxed mt-4" style={{ color: '#64748b' }}>
-                            "{message.content}"
+                            &ldquo;{message.content}&rdquo;
                           </blockquote>
                         </div>
                       </CardContent>
@@ -255,7 +255,7 @@ export default async function Home() {
       )}
 
       {/* Messages from Our Moderators Section - Dynamic */}
-      {messages.filter((m: any) => m.authorRole === 'moderator').length > 0 && (
+      {messages.filter((m) => m.authorRole === 'moderator').length > 0 && (
         <section className="w-full py-12 md:py-16 lg:py-20">
           <div className="container px-4 md:px-6">
             <div className="text-center space-y-4">
@@ -268,9 +268,9 @@ export default async function Home() {
             </div>
             <div className="flex flex-wrap justify-center gap-6 mt-10">
               {messages
-                .filter((message: any) => message.authorRole === 'moderator')
-                .sort((a: any, b: any) => (a.priority || 0) - (b.priority || 0))
-                .map((message: any) => {
+                .filter((message) => message.authorRole === 'moderator')
+                .sort((a, b) => (a.priority || 0) - (b.priority || 0))
+                .map((message) => {
                   const initials = message.authorName
                     .split(' ')
                     .map((n: string) => n[0])
@@ -291,7 +291,7 @@ export default async function Home() {
                           <h3 className="font-bold text-xl mt-5">{message.authorName}</h3>
                           <p className="text-sm text-muted-foreground mt-1">Assistant Professor & Moderator, GUCC</p>
                           <blockquote className="text-sm italic leading-relaxed mt-4" style={{ color: '#64748b' }}>
-                            "{message.content}"
+                            &ldquo;{message.content}&rdquo;
                           </blockquote>
                         </div>
                       </CardContent>

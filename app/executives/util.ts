@@ -7,17 +7,23 @@ export interface Executive {
   avatarUrl?: string
   avatarPosition?: { x: number, y: number }
   avatarScale?: number
-  linkedin?: string;
-  github?: string;
+  linkedin?: string | null;
+  github?: string | null;
   twitter?: string | null;
   facebook?: string | null;
-  mail?: string;
+  mail?: string | null;
 }
 
 export interface ExecutiveYear {
   year: string;
-  facultyMembers: Executive[];
-  studentExecutives: Executive[];
+  facultyMembers?: Executive[];
+  studentExecutives?: Executive[];
+  campuses?: Record<string, {
+    facultyMembers?: Executive[];
+    studentExecutives?: Executive[];
+  } | undefined>;
+  wings?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface ExecutiveWithYear extends Executive {
@@ -26,13 +32,13 @@ export interface ExecutiveWithYear extends Executive {
 }
 
 // Helper function to get executives for a specific year
-export function getExecutivesByYear(year: string) {
-  return executivesData.find((exec) => exec.year === year) ?? undefined;
+export function getExecutivesByYear(year: string): ExecutiveYear | undefined {
+  return executivesData.find((data) => data.year === year);
 }
 
 // Helper function to get all available years
 export function getAvailableYears(): string[] {
-  return executivesData.map((exec) => exec.year);
+  return executivesData.map((data) => data.year);
 }
 
 // Helper function to check if a parameter is a 9-digit student ID
@@ -60,7 +66,7 @@ export function getExecutivesByStudentId(studentId: string): ExecutiveWithYear[]
     // Check faculty members (though they typically don't have student IDs)
     if (yearData.facultyMembers) {
       for (const faculty of yearData.facultyMembers) {
-        if ((faculty as any).studentId === studentId) {
+        if ((faculty as Executive & { studentId?: string }).studentId === studentId) {
           executives.push({
             ...faculty,
             year: yearData.year
@@ -70,10 +76,11 @@ export function getExecutivesByStudentId(studentId: string): ExecutiveWithYear[]
     }
     
     // Check campus-based structure if it exists
-    if ('campuses' in yearData) {
-      const campuses = yearData.campuses as any;
+    if ('campuses' in yearData && yearData.campuses) {
+      const campuses = yearData.campuses as Record<string, { studentExecutives?: Executive[]; facultyMembers?: Executive[] } | undefined>;
       for (const campusKey of Object.keys(campuses)) {
         const campus = campuses[campusKey];
+        if (!campus) continue;
         
         // Check student executives in campus
         if (campus.studentExecutives) {
@@ -91,7 +98,7 @@ export function getExecutivesByStudentId(studentId: string): ExecutiveWithYear[]
         // Check faculty members in campus
         if (campus.facultyMembers) {
           for (const faculty of campus.facultyMembers) {
-            if ((faculty as any).studentId === studentId) {
+            if ((faculty as Executive & { studentId?: string }).studentId === studentId) {
               executives.push({
                 ...faculty,
                 year: yearData.year,

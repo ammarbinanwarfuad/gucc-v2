@@ -197,7 +197,7 @@ export default function PohelaBoishakh() {
             <h3>About the Festival</h3>
             <p>
               Pohela Boishakh marks the first day of the Bengali calendar, celebrated on April 14 in Bangladesh
-              and April 15 in India. It's a celebration that transcends religious boundaries, bringing together
+              and April 15 in India. It&apos;s a celebration that transcends religious boundaries, bringing together
               people of all faiths in a display of Bengali cultural unity and heritage.
             </p>
           </div>

@@ -11,32 +11,98 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600; // Revalidate every hour
 
+async function fetchBlogPosts() {
+  await dbConnect();
+  const allPosts = await BlogPost.find({ status: "published" })
+    .sort({ publishedAt: -1 })
+    .lean();
+
+  return allPosts.map((post) => ({
+    node: {
+      id: post._id.toString(),
+      title: post.title,
+      brief: post.summary,
+      slug: post.slug,
+      coverImage: post.coverImageUrl ? { url: post.coverImageUrl } : undefined,
+      publishedAt: post.publishedAt?.toISOString() || "",
+      readTimeInMinutes: Math.ceil(post.content.split(" ").length / 200),
+      views: 0,
+      url: post.source === "hashnode" && post.hashnodeUrl ? post.hashnodeUrl : `/blog/${post.slug}`,
+      subtitle: "",
+      author: { name: post.source === "hashnode" ? "GUCC on Hashnode" : "GUCC Team" },
+    },
+  }));
+}
+
 export default async function Blog() {
+  let postsData: Array<{
+    node: {
+      id: string;
+      title: string;
+      brief: string;
+      slug: string;
+      coverImage?: { url: string };
+      publishedAt: string;
+      readTimeInMinutes: number;
+      views: number;
+      url: string;
+      subtitle: string;
+      author: { name: string };
+    };
+  }> = [];
+  let error = false;
+  
   try {
-    // Fetch all published posts from MongoDB (both custom and synced from Hashnode)
-    await dbConnect();
-    const allPosts = await BlogPost.find({ status: "published" })
-      .sort({ publishedAt: -1 })
-      .lean();
+    postsData = await fetchBlogPosts();
+  } catch (err) {
+    console.warn('Failed to fetch blog posts from Hashnode API:', err);
+    error = true;
+  }
 
-    // Transform posts to match the display format
-    const postsData = allPosts.map((post) => ({
-      node: {
-        id: post._id.toString(),
-        title: post.title,
-        brief: post.summary,
-        slug: post.slug,
-        coverImage: post.coverImageUrl ? { url: post.coverImageUrl } : undefined,
-        publishedAt: post.publishedAt?.toISOString() || "",
-        readTimeInMinutes: Math.ceil(post.content.split(" ").length / 200),
-        views: 0,
-        url: post.source === "hashnode" && post.hashnodeUrl ? post.hashnodeUrl : `/blog/${post.slug}`,
-        subtitle: "",
-        author: { name: post.source === "hashnode" ? "GUCC on Hashnode" : "GUCC Team" },
-      },
-    }));
-
+  if (error) {
     return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800">
+        <div className="container mx-auto px-4 py-16 max-w-4xl">
+          <div className="text-center mb-20">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl mb-8 shadow-lg">
+              <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <h1 className="text-5xl md:text-6xl font-extrabold bg-gradient-to-r from-green-600 via-emerald-600 to-green-500 bg-clip-text text-transparent mb-6 tracking-tight">
+              Our Blog
+            </h1>
+            <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
+              Discover insights, tutorials, and stories from the Green University Computer Club community. 
+              Stay updated with the latest in technology, programming, and innovation.
+            </p>
+            <div className="mt-8 h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full"></div>
+          </div>
+          <div className="text-center py-24">
+            <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900 dark:to-orange-800 rounded-3xl mb-8 shadow-lg">
+              <svg className="w-12 h-12 text-orange-500 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+              Service Temporarily Unavailable
+            </h3>
+            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+              We&apos;re unable to load blog content at the moment. Please check back later for our latest articles and insights.
+            </p>
+            <div className="mt-8">
+              <div className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
+                <span>Service will be restored soon</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800">
         <div className="container mx-auto px-4 py-16 max-w-4xl">
           {/* Header Section */}
@@ -161,7 +227,7 @@ export default async function Blog() {
                 No Posts Yet
               </h3>
               <p className="text-lg text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                We're working on bringing you amazing content. Check back soon for insightful articles and tutorials!
+                We&apos;re working on bringing you amazing content. Check back soon for insightful articles and tutorials!
               </p>
               <div className="mt-8">
                 <div className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
@@ -174,52 +240,4 @@ export default async function Blog() {
         </div>
       </div>
     );
-  } catch (error) {
-    console.warn('Failed to fetch blog posts from Hashnode API:', error);
-    
-    // Fallback UI when blog API is not accessible
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800">
-        <div className="container mx-auto px-4 py-16 max-w-4xl">
-          {/* Header Section */}
-          <div className="text-center mb-20">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl mb-8 shadow-lg">
-              <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-              </svg>
-            </div>
-            <h1 className="text-5xl md:text-6xl font-extrabold bg-gradient-to-r from-green-600 via-emerald-600 to-green-500 bg-clip-text text-transparent mb-6 tracking-tight">
-              Our Blog
-            </h1>
-            <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
-              Discover insights, tutorials, and stories from the Green University Computer Club community. 
-              Stay updated with the latest in technology, programming, and innovation.
-            </p>
-            <div className="mt-8 h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full"></div>
-          </div>
-
-          {/* Service Unavailable State */}
-          <div className="text-center py-24">
-            <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900 dark:to-orange-800 rounded-3xl mb-8 shadow-lg">
-              <svg className="w-12 h-12 text-orange-500 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
-              </svg>
-            </div>
-            <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
-              Service Temporarily Unavailable
-            </h3>
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-              We're unable to load blog content at the moment. Please check back later for our latest articles and insights.
-            </p>
-            <div className="mt-8">
-              <div className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
-                <span>Service will be restored soon</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 }

@@ -89,7 +89,7 @@ export default async function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {messages.map((message: any) => (
+              {messages.map((message: { _id: { toString: () => string }; authorName: string; content: string; createdAt: Date; authorImageUrl?: string; title?: string; authorRole?: string }) => (
                 <div
                   key={message._id.toString()}
                   className="flex gap-4 p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"

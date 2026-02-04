@@ -13,14 +13,6 @@ interface PostContentProps {
 }
 
 export default function PostContent({ post, mdx }: PostContentProps) {
-  const publishedDate = post.publishedAt
-    ? new Date(post.publishedAt).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : null;
-
   return (
     <div className="w-full max-w-none">
       <ReadingProgress />

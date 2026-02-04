@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth/authOptions";
 import cloudinary from "@/lib/cloudinary/config";
 import { dbConnect } from "@/lib/db/mongoose";
 import { Media } from "@/models/Media";
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       name: file.name,
       type: "image",
       size: file.size,
-      uploadedBy: (session.user as any).email,
+      uploadedBy: (session.user as { email?: string }).email || 'unknown',
     });
 
     return NextResponse.json({

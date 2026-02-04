@@ -5,7 +5,7 @@ import { useEffect, useState, useRef, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Send, AlertCircle, Loader2, Computer, GraduationCap } from "lucide-react"
+import { Send, AlertCircle, Loader2, Computer } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { MessageModal } from "./message-modal"
@@ -29,14 +29,13 @@ export default function Chatbot() {
   const [messages, setMessages] = useState<Message[]>([])
   const [userInput, setUserInput] = useState("")
   const [sessionId, setSessionId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [showSuggestions, setShowSuggestions] = useState(true)
-  const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
+  const [selectedMessage] = useState<Message | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [screenSize, setScreenSize] = useState<"small" | "medium" | "large">("medium")
+  const [showSuggestions, setShowSuggestions] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [, setScreenSize] = useState<"small" | "medium" | "large">("large")
   const messagesEndRef = useRef<HTMLDivElement>(null)
-  const scrollAreaRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Load messages from sessionStorage on mount
@@ -48,7 +47,7 @@ export default function Chatbot() {
       if (savedMessages) {
         const parsed = JSON.parse(savedMessages)
         // Convert timestamp strings back to Date objects
-        const messagesWithDates = parsed.map((msg: any) => ({
+        const messagesWithDates = parsed.map((msg: { text: string; role: string; timestamp: string; sources?: string[] }) => ({
           ...msg,
           timestamp: new Date(msg.timestamp)
         }))
@@ -180,9 +179,9 @@ export default function Chatbot() {
           setSessionId(data.sessionId)
           setIsLoading(false)
         }
-      } catch (err: any) {
+      } catch (err) {
         // If initialization fails, create a session ID anyway for RAG
-        console.warn("Chat initialization failed, using RAG-only mode:", err.message)
+        console.warn("Chat initialization failed, using RAG-only mode:", err instanceof Error ? err.message : String(err))
         if (isMounted) {
           setSessionId(Date.now().toString())
           setIsLoading(false)
@@ -346,7 +345,7 @@ export default function Chatbot() {
 
             setMessages((prevMessages) => [...prevMessages, botMessage])
             setShowSuggestions(true)
-          } catch (fallbackErr: any) {
+          } catch {
             // If both APIs fail, show helpful error
             const errorMessage: Message = {
               text: "I'm currently unable to answer that question. The document search system didn't find relevant information, and the general assistant is unavailable. Please try asking about uploaded documents or check back later.",
@@ -357,8 +356,8 @@ export default function Chatbot() {
             setShowSuggestions(true)
           }
         }
-      } catch (err: any) {
-        setError("Failed to send message: " + err.message)
+      } catch (err) {
+        setError("Failed to send message: " + (err instanceof Error ? err.message : String(err)))
       } finally {
         setIsLoading(false)
         // Focus the input field after sending a message
@@ -391,10 +390,6 @@ export default function Chatbot() {
     [handlePredefinedQuestion],
   )
 
-  const handleMessageClick = useCallback((message: Message) => {
-    setSelectedMessage(message)
-    setIsModalOpen(true)
-  }, [])
 
   const closeModal = useCallback(() => {
     setIsModalOpen(false)
@@ -547,7 +542,7 @@ export default function Chatbot() {
       </div>
 
       {/* Custom Modal */}
-      <MessageModal isOpen={isModalOpen} onClose={closeModal} message={selectedMessage} screenSize={screenSize} />
+      <MessageModal isOpen={isModalOpen} onClose={closeModal} message={selectedMessage} />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { CertificateTemplate } from './certificate-template'
 import { DownloadButtons } from './download-buttons'
 import { Participant, TeamMember } from '@/lib/certificates/hacktheai'
@@ -21,14 +21,13 @@ export function CertificateViewer({ participant, verifiedEmail }: CertificateVie
     return index >= 0 ? index : 0
   }, [participant.members, verifiedEmail])
 
-  const [selectedMember, setSelectedMember] = useState<TeamMember>(
-    participant.members[defaultMemberIndex]
+  // Use useMemo to derive selectedMember instead of useState + useEffect
+  const initialMember = useMemo(() => 
+    participant.members[defaultMemberIndex],
+    [participant.members, defaultMemberIndex]
   )
 
-  // Update selected member when verified email or participant changes
-  useEffect(() => {
-    setSelectedMember(participant.members[defaultMemberIndex])
-  }, [participant.members, defaultMemberIndex])
+  const [selectedMember, setSelectedMember] = useState<TeamMember>(initialMember)
 
   return (
     <div className="space-y-4 sm:space-y-6">

@@ -16,7 +16,7 @@ export const dynamicParams = true;
 export default function EventDetailsPage() {
   const { slug } = useParams();
   const router = useRouter();
-  const [event, setEvent] = useState<any>(null);
+  const [event, setEvent] = useState<Record<string, unknown> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {

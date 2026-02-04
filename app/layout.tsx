@@ -2,22 +2,23 @@ import type React from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
-import FloatingChatbot from "@/components/chatbot/floating-chatbot";
+import { LayoutWrapper } from "@/components/layout-wrapper";
 import { ThemeProvider } from "@/components/theme-provider";
-import DeadlinePopup from "@/components/DeadlinePopup";
 import { Providers } from "./providers";
 import { ToastProvider } from "@/components/providers/toast-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  fallback: ["system-ui", "arial"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  fallback: ["monospace"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -40,16 +41,10 @@ export default function RootLayout({
             enableSystem={true}
             disableTransitionOnChange={false}
           >
-            <div className="flex min-h-screen flex-col">
-              <Navbar />
-              <main className="flex-1">
-                {children}
-              </main>
-              <Footer />
-              <FloatingChatbot />
-              <DeadlinePopup />
-              <ToastProvider />
-            </div>
+            <LayoutWrapper>
+              {children}
+            </LayoutWrapper>
+            <ToastProvider />
           </ThemeProvider>
         </Providers>
       </body>

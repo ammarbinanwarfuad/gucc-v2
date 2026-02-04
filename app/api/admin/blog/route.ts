@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth/authOptions";
 import { dbConnect } from "@/lib/db/mongoose";
 import { BlogPost } from "@/models/BlogPost";
 
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       coverImageUrl,
       status,
       publishedAt: status === "published" ? new Date() : undefined,
-      authorId: (session.user as any).id,
+      authorId: (session.user as { id?: string }).id,
       source: "custom",
     });
 
