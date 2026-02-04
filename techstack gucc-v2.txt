@@ -1,0 +1,27 @@
+📋 GUCC-v2 Tech Stack - Your MERN Project
+Perfect! You're building gucc-v2 as a complete rewrite using your preferred MERN stack. Here's what you're currently using:
+
+✅ Current Tech Stack (gucc-v2):
+Frontend:
+
+⚛️ Next.js 16 (React framework with App Router)
+🎨 TailwindCSS (styling)
+🧩 shadcn/ui (UI components)
+🎭 Radix UI (headless components)
+🌙 next-themes (dark mode)
+Backend & Database:
+
+🍃 MongoDB with Mongoose (your database - MERN stack!)
+🔐 NextAuth.js (authentication - NOT Supabase!)
+🔑 bcrypt (password hashing)
+Deployment:
+
+▲ Vercel (hosting)
+Media & Assets:
+
+☁️ Cloudinary (image uploads & management)
+Other Tools:
+
+📝 Hashnode GraphQL (blog integration)
+🤖 Custom chatbot (RAG system)
+📊 TypeScript (type safety)
