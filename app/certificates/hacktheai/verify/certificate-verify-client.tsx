@@ -7,9 +7,10 @@ import { Participant } from '@/lib/certificates/hacktheai'
 interface CertificateVerifyClientProps {
   participant: Participant
   verifiedEmail: string
+  certificateText?: string
 }
 
-export function CertificateVerifyClient({ participant, verifiedEmail }: CertificateVerifyClientProps) {
+export function CertificateVerifyClient({ participant, verifiedEmail, certificateText }: CertificateVerifyClientProps) {
   const router = useRouter()
 
   return (
@@ -25,7 +26,7 @@ export function CertificateVerifyClient({ participant, verifiedEmail }: Certific
         </div>
 
         <div className="bg-white rounded-lg shadow-xl p-4 sm:p-6 lg:p-8 overflow-x-auto">
-          <CertificateViewer participant={participant} verifiedEmail={verifiedEmail} />
+          <CertificateViewer participant={participant} verifiedEmail={verifiedEmail} certificateText={certificateText} />
         </div>
       </div>
     </div>

@@ -5,14 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { YearsList } from "./YearsList";
 import { PersonsList } from "./PersonsList";
-import { PositionsList } from "./PositionsList";
 
 export function ExecutivesDashboard() {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Initialize from URL params directly to avoid setState in effect
-  const initialTab = searchParams.get("tab") && ["years", "people"].includes(searchParams.get("tab")!) 
-    ? searchParams.get("tab")! 
+  const initialTab = searchParams.get("tab") && ["years", "people"].includes(searchParams.get("tab")!)
+    ? searchParams.get("tab")!
     : "years";
   const [activeTab, setActiveTab] = useState(initialTab);
 
@@ -28,7 +27,7 @@ export function ExecutivesDashboard() {
     <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
       <TabsList className="grid w-full grid-cols-2 max-w-md">
         <TabsTrigger value="years">Years</TabsTrigger>
-        <TabsTrigger value="people">People & Positions</TabsTrigger>
+        <TabsTrigger value="people">People</TabsTrigger>
       </TabsList>
 
       <TabsContent value="years" className="mt-6">
@@ -36,12 +35,7 @@ export function ExecutivesDashboard() {
       </TabsContent>
 
       <TabsContent value="people" className="mt-6">
-        <div className="space-y-8">
-          <PersonsList />
-          <div className="border-t pt-8">
-            <PositionsList />
-          </div>
-        </div>
+        <PersonsList />
       </TabsContent>
     </Tabs>
   );

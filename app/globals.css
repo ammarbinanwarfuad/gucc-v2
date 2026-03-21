@@ -156,21 +156,8 @@
 @tailwind components; */
 @tailwind utilities;
 
-/* 🌙 Dark Mode Custom Styling */
-:root {
-  --background: #ffffff;
-  --foreground: #000000;
-}
-
-.dark {
-  --background: #121212;
-  --foreground: #ffffff;
-}
-
 /* Apply background and text color */
 body {
-  background-color: var(--background);
-  color: var(--foreground);
   transition:
     background-color 0.3s,
     color 0.3s;

@@ -4,9 +4,9 @@ import { Person } from "@/models/Person";
 
 export async function POST(request: Request) {
   try {
-    const { studentId, avatarPosition, avatarScale } = await request.json();
+    const { studentId, personId, avatarPosition, avatarScale } = await request.json();
 
-    if (!studentId || !avatarPosition || avatarScale === undefined) {
+    if ((!studentId && !personId) || !avatarPosition || avatarScale === undefined) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 },
@@ -15,13 +15,11 @@ export async function POST(request: Request) {
 
     await dbConnect();
 
-    // Find the person by studentId and update avatar settings
+    // Support both studentId (students) and _id (faculty without studentId)
+    const query = studentId ? { studentId } : { _id: personId };
     const person = await Person.findOneAndUpdate(
-      { studentId },
-      {
-        avatarPosition,
-        avatarScale,
-      },
+      query,
+      { avatarPosition, avatarScale },
       { new: true }
     );
 
@@ -32,7 +30,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       success: true,
       message: "Avatar settings saved successfully"
     });

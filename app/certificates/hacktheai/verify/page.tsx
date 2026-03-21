@@ -1,5 +1,7 @@
 import { findParticipantByCredentials } from '@/lib/certificates/hacktheai'
 import { CertificateVerifyClient } from './certificate-verify-client'
+import { dbConnect } from '@/lib/db/mongoose'
+import { Certificate } from '@/models/Certificate'
 
 interface VerifyPageProps {
   searchParams: Promise<{ team?: string; email?: string }>
@@ -56,5 +58,13 @@ export default async function CertificateVerifyPage({ searchParams }: VerifyPage
     )
   }
 
-  return <CertificateVerifyClient participant={participant} verifiedEmail={email} />
+  return <CertificateVerifyClient participant={participant} verifiedEmail={email} certificateText={await (async () => {
+    try {
+      await dbConnect();
+      const cfg = await Certificate.findOne({ eventSlug: 'hacktheai' });
+      return cfg?.certificateText || undefined;
+    } catch {
+      return undefined;
+    }
+  })()} />
 }

@@ -24,6 +24,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface Event {
   _id: string;
@@ -41,6 +42,7 @@ interface Event {
   participants?: number;
   ticketInfo?: string;
   link?: string;
+  hasCertificate?: boolean;
 }
 
 export default function AdminEventsPage() {
@@ -63,6 +65,7 @@ export default function AdminEventsPage() {
     participantsTotal: 0,
     ticketInfo: "",
     link: "",
+    hasCertificate: false,
   });
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
@@ -167,7 +170,7 @@ export default function AdminEventsPage() {
 
   function handleEdit(event: Event) {
     setEditingEvent(event);
-    
+
     setFormData({
       title: event.title,
       description: event.description,
@@ -183,6 +186,7 @@ export default function AdminEventsPage() {
       participantsTotal: (event as { participantsTotal?: number }).participantsTotal || 0,
       ticketInfo: event.ticketInfo || "",
       link: event.link || "",
+      hasCertificate: (event as { hasCertificate?: boolean }).hasCertificate ?? false,
     });
     setIsDialogOpen(true);
   }
@@ -204,6 +208,7 @@ export default function AdminEventsPage() {
       participantsTotal: 0,
       ticketInfo: "",
       link: "",
+      hasCertificate: false,
     });
     setUploadedImage(null);
   }
@@ -398,7 +403,7 @@ export default function AdminEventsPage() {
                     + Add Guest
                   </Button>
                 </div>
-                
+
                 {formData.otherGuestsStructured.map((guest, index) => (
                   <div key={index} className="p-4 border border-border rounded-lg space-y-3 bg-muted/30">
                     <div className="flex items-center justify-between mb-2">
@@ -433,7 +438,7 @@ export default function AdminEventsPage() {
                     </div>
                   </div>
                 ))}
-                
+
                 {formData.otherGuestsStructured.length === 0 && (
                   <p className="text-sm text-muted-foreground text-center py-4 border border-dashed rounded-lg">
                     No guests added yet. Click &ldquo;Add Guest&rdquo; to add guests.
@@ -579,6 +584,20 @@ export default function AdminEventsPage() {
                   className="w-full"
                 />
               </div>
+
+              <div className="flex items-center gap-3 p-3 border border-border rounded-md bg-muted/30">
+                <Checkbox
+                  id="hasCertificate"
+                  checked={formData.hasCertificate}
+                  onCheckedChange={(checked) =>
+                    setFormData({ ...formData, hasCertificate: !!checked })
+                  }
+                />
+                <Label htmlFor="hasCertificate" className="text-sm font-medium text-gray-900 dark:text-white cursor-pointer">
+                  Has Certificate — participants can receive event certificates
+                </Label>
+              </div>
+
               <div className="flex justify-end gap-2">
                 <Button
                   type="button"

@@ -7,6 +7,7 @@ import { Plus, Trash2, Edit, Users } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { CreateYearDialog } from "./CreateYearDialog";
+import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 
 interface Executive {
   _id: string;
@@ -20,6 +21,8 @@ export function YearsList() {
   const [executives, setExecutives] = useState<Executive[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchExecutives();
@@ -41,24 +44,25 @@ export function YearsList() {
     }
   };
 
-  const handleDelete = async (year: string) => {
-    if (!confirm(`Are you sure you want to delete year ${year}? This will delete all positions for this year.`)) {
-      return;
-    }
-
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const response = await fetch(`/api/admin/executives/${year}`, {
+      const response = await fetch(`/api/admin/executives/${deleteTarget}`, {
         method: "DELETE"
       });
-
       if (response.ok) {
-        toast.success(`Year ${year} deleted successfully`);
+        toast.success(`Year ${deleteTarget} deleted successfully`);
+        setDeleteTarget(null);
         fetchExecutives();
       } else {
         toast.error("Failed to delete year");
       }
     } catch (err) {
       console.error("Error deleting year:", err);
+      toast.error("Something went wrong");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -107,7 +111,7 @@ export function YearsList() {
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={() => handleDelete(exec.year)}
+                  onClick={() => setDeleteTarget(exec.year)}
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -127,6 +131,16 @@ export function YearsList() {
         open={showCreateDialog}
         onOpenChange={setShowCreateDialog}
         onSuccess={fetchExecutives}
+      />
+
+      <ConfirmationModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title="Delete Year?"
+        description={`This will permanently delete ${deleteTarget} and all executive positions for that year. This cannot be undone.`}
+        confirmText={deleting ? "Deleting…" : "Delete"}
+        variant="destructive"
       />
     </div>
   );

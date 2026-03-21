@@ -40,6 +40,7 @@ const navigation = [
   { name: "Forms", href: "/admin/forms", icon: FileText },
   { name: "Blog", href: "/admin/blog", icon: BookOpen },
   { name: "Executives", href: "/admin/executives", icon: Award },
+  { name: "Certificates", href: "/admin/certificates", icon: Award },
   { name: "Messages", href: "/admin/messages", icon: MessageSquare },
   { name: "Media", href: "/admin/media", icon: Image },
   { name: "Users", href: "/admin/users", icon: Users, superadminOnly: true },
@@ -57,7 +58,7 @@ const NavLinks = ({ collapsed = false, filteredNavigation, pathname, onMobileMen
     {filteredNavigation.map((item) => {
       const Icon = item.icon;
       const isActive = pathname === item.href;
-      
+
       return (
         <Link
           key={item.name}
@@ -112,7 +113,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
       {/* Mobile sidebar */}
       {isMobileMenuOpen && (
         <>
-          <div 
+          <div
             className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
             onClick={() => setIsMobileMenuOpen(false)}
           />
@@ -124,7 +125,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
                 </h1>
               </div>
               <nav className="flex-1 px-2 space-y-1">
-                <NavLinks 
+                <NavLinks
                   filteredNavigation={filteredNavigation}
                   pathname={pathname}
                   onMobileMenuClose={() => setIsMobileMenuOpen(false)}
@@ -181,7 +182,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
 
             {/* Navigation */}
             <nav className="flex-1 px-2 space-y-1">
-              <NavLinks 
+              <NavLinks
                 collapsed={isCollapsed}
                 filteredNavigation={filteredNavigation}
                 pathname={pathname}

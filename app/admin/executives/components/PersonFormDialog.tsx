@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,27 +42,38 @@ interface PersonFormDialogProps {
 
 export function PersonFormDialog({ open, onOpenChange, person, onSuccess }: PersonFormDialogProps) {
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    name: person?.name || "",
-    type: person?.type || "student",
-    studentId: person?.studentId || "",
-    email: person?.email || "",
-    contact: person?.contact || "",
-    designation: person?.designation || "",
-    avatarUrl: person?.avatarUrl || "",
-    avatarPublicId: person?.avatarPublicId || "",
-    avatarPosition: person?.avatarPosition || { x: 50, y: 50 },
-    avatarScale: person?.avatarScale || 1,
-    linkedin: person?.linkedin || "",
-    github: person?.github || "",
-    twitter: person?.twitter || "",
-    facebook: person?.facebook || "",
-    mail: person?.mail || "",
-    bio: person?.bio || "",
-    achievements: person?.achievements?.join("\n") || "",
-    skills: person?.skills?.join(", ") || "",
-    isActive: person?.isActive ?? true,
+
+  const buildFormData = (p: typeof person) => ({
+    name: p?.name || "",
+    type: p?.type || "student",
+    studentId: p?.studentId || "",
+    email: p?.email || "",
+    contact: p?.contact || "",
+    designation: p?.designation || "",
+    avatarUrl: p?.avatarUrl || "",
+    avatarPublicId: p?.avatarPublicId || "",
+    avatarPosition: p?.avatarPosition || { x: 50, y: 50 },
+    avatarScale: p?.avatarScale || 1,
+    linkedin: p?.linkedin || "",
+    github: p?.github || "",
+    twitter: p?.twitter || "",
+    facebook: p?.facebook || "",
+    mail: p?.mail || "",
+    bio: p?.bio || "",
+    achievements: p?.achievements?.join("\n") || "",
+    skills: p?.skills?.join(", ") || "",
+    isActive: p?.isActive ?? true,
   });
+
+  const [formData, setFormData] = useState(buildFormData(person));
+
+  // Reset form whenever the dialog opens or the target person changes
+  useEffect(() => {
+    if (open) {
+      setFormData(buildFormData(person));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, person?._id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,7 +147,7 @@ export function PersonFormDialog({ open, onOpenChange, person, onSuccess }: Pers
           {/* Basic Info */}
           <div className="space-y-4">
             <h3 className="font-semibold text-lg text-foreground">Basic Information</h3>
-            
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Name *</Label>
@@ -225,7 +236,7 @@ export function PersonFormDialog({ open, onOpenChange, person, onSuccess }: Pers
           {/* Social Links */}
           <div className="space-y-4">
             <h3 className="font-semibold text-lg text-foreground">Social Links</h3>
-            
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="linkedin">LinkedIn</Label>
@@ -282,7 +293,7 @@ export function PersonFormDialog({ open, onOpenChange, person, onSuccess }: Pers
           {/* Bio & Details */}
           <div className="space-y-4">
             <h3 className="font-semibold text-lg text-foreground">Additional Information</h3>
-            
+
             <div className="space-y-2">
               <Label htmlFor="bio">Bio</Label>
               <Textarea

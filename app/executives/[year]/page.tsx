@@ -4,9 +4,8 @@ import { Executive } from "@/models/Executive";
 import { OrganizationConfig } from "@/models/OrganizationConfig";
 import { Position } from "@/models/Position";
 import { Person } from "@/models/Person";
-import { 
+import {
   CampusTabs,
-  AdminPanel,
   ExecutiveProfile
 } from "./components";
 
@@ -63,32 +62,32 @@ interface YearData {
 // Generate static params for all available years and student IDs
 export async function generateStaticParams() {
   await dbConnect();
-  
+
   // Ensure Person model is registered
   Person;
-  
+
   const executives = await Executive.find({}).select("year").lean();
-  
+
   const params = executives.map((exec) => ({
     year: exec.year,
   }));
-  
+
   // Also add student IDs as static params
   const studentIds: Set<string> = new Set();
-  
+
   const positions = await Position.find({}).populate("personId").lean();
-  
+
   for (const position of positions) {
     const person = position.personId as unknown as PersonData;
     if (person && person.studentId && person.studentId.length === 9) {
       studentIds.add(person.studentId);
     }
   }
-  
+
   const studentIdParams = Array.from(studentIds).map((studentId: string) => ({
     year: studentId,
   }));
-  
+
   return [...params, ...studentIdParams];
 }
 
@@ -100,73 +99,73 @@ function isStudentId(param: string): boolean {
 // Helper function to get position order priority (lower number = higher priority)
 function getPositionOrder(position: string): number {
   const positionLower = position.toLowerCase();
-  
+
   // Moderators and Faculty
   if (positionLower.includes('moderator') && !positionLower.includes('deputy')) return 1;
   if (positionLower.includes('deputy moderator')) return 2;
-  
+
   // Leadership positions
   if (positionLower === 'president') return 10;
   if (positionLower === 'chair') return 10;
   if (positionLower.includes('vice president') || positionLower.includes('vice-president')) return 11;
   if (positionLower.includes('vice chair') || positionLower.includes('vice-chair')) return 11;
-  
+
   // General Secretary
   if (positionLower === 'general secretary') return 20;
   if (positionLower.includes('joint general secretary') || positionLower.includes('assistant general secretary')) return 21;
-  
+
   // Treasurer
   if (positionLower === 'treasurer' && !positionLower.includes('joint') && !positionLower.includes('deputy')) return 30;
   if (positionLower.includes('joint treasurer') || positionLower.includes('deputy treasurer')) return 31;
-  
+
   // Organizing
   if (positionLower.includes('organizing secretary') && !positionLower.includes('joint') && !positionLower.includes('deputy')) return 40;
   if (positionLower.includes('joint organizing') || positionLower.includes('deputy organizing')) return 41;
-  
+
   // Programming/Development
   if (positionLower.includes('programming') && !positionLower.includes('joint') && !positionLower.includes('deputy')) return 50;
   if (positionLower.includes('joint programming') || positionLower.includes('deputy programming')) return 51;
   if (positionLower.includes('development') && !positionLower.includes('joint') && !positionLower.includes('deputy')) return 50;
   if (positionLower.includes('joint') && positionLower.includes('development')) return 51;
-  
+
   // Information
   if (positionLower.includes('information') && !positionLower.includes('joint') && !positionLower.includes('deputy')) return 60;
   if (positionLower.includes('joint information') || positionLower.includes('deputy information')) return 61;
-  
+
   // Publication
   if (positionLower.includes('publication') && !positionLower.includes('joint') && !positionLower.includes('deputy')) return 70;
   if (positionLower.includes('joint publication') || positionLower.includes('deputy publication')) return 71;
-  
+
   // Cultural
   if (positionLower.includes('cultural') && !positionLower.includes('joint') && !positionLower.includes('deputy')) return 80;
   if (positionLower.includes('joint cultural') || positionLower.includes('deputy cultural')) return 81;
-  
+
   // Sports
   if (positionLower.includes('sports') && !positionLower.includes('joint') && !positionLower.includes('deputy')) return 90;
   if (positionLower.includes('joint sports') || positionLower.includes('deputy sports')) return 91;
-  
+
   // Outreach
   if (positionLower.includes('outreach')) return 100;
-  
+
   // Event Coordinator
   if (positionLower.includes('event')) return 110;
-  
+
   // Graphics/Media
   if (positionLower.includes('graphics') || positionLower.includes('multimedia')) return 120;
-  
+
   // Office Secretary
   if (positionLower.includes('office')) return 130;
-  
+
   // E-Sports
   if (positionLower.includes('esports') || positionLower.includes('e-sports') || positionLower.includes('gaming')) return 140;
-  
+
   // Content Writer
   if (positionLower.includes('content')) return 150;
-  
+
   // Executive Members (lowest priority)
   if (positionLower.includes('executive member')) return 200;
   if (positionLower.includes('member')) return 200;
-  
+
   // Default for unknown positions
   return 999;
 }
@@ -176,11 +175,11 @@ function sortExecutivesByPosition(executives: ExecutiveData[]): ExecutiveData[] 
   return executives.sort((a, b) => {
     const orderA = getPositionOrder(a.position);
     const orderB = getPositionOrder(b.position);
-    
+
     if (orderA !== orderB) {
       return orderA - orderB;
     }
-    
+
     // If same order, maintain original order (displayOrder from DB)
     return (a.displayOrder || 0) - (b.displayOrder || 0);
   });
@@ -189,14 +188,14 @@ function sortExecutivesByPosition(executives: ExecutiveData[]): ExecutiveData[] 
 // Helper function to get executives by student ID from MongoDB
 async function getExecutivesByStudentId(studentId: string) {
   await dbConnect();
-  
+
   const person = await Person.findOne({ studentId }).lean();
   if (!person) return [];
-  
+
   const positions = await Position.find({ personId: person._id })
     .populate("personId")
     .lean();
-  
+
   return positions.map((pos) => ({
     ...(pos.personId as unknown as PersonData),
     position: pos.position,
@@ -207,11 +206,11 @@ async function getExecutivesByStudentId(studentId: string) {
 
 export default async function ExecutivesYearPage({ params }: { params: Promise<{ year: string }> }) {
   const { year } = await params;
-  
+
   // Check if the parameter is a 9-digit student ID
   if (isStudentId(year)) {
     const executives = await getExecutivesByStudentId(year);
-    
+
     // If no executives found with this student ID, show 404
     if (executives.length === 0) {
       notFound();
@@ -220,32 +219,32 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
     // Show executive profile page
     return <ExecutiveProfile executives={executives} />;
   }
-  
+
   await dbConnect();
-  
+
   // Get executive year configuration
   const executive = await Executive.findOne({ year }).lean();
-  
+
   if (!executive) {
     notFound();
   }
-  
+
   // Get positions for this year with person details
   const positions = await Position.find({ year })
     .populate("personId")
     .lean();
-  
+
   // Get organization config if not simple
   let orgConfig = null;
   if (executive.organizationType !== "simple") {
     orgConfig = await OrganizationConfig.findOne({ year }).lean();
   }
-  
+
   // Transform data to match gucc structure
   const yearData: YearData = {
     year: executive.year,
   };
-  
+
   if (executive.organizationType === "simple") {
     // Simple structure: no divisions (like gucc 2016-2021)
     const facultyMembers = positions
@@ -257,13 +256,13 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
           name: person.name,
           designation: person.designation,
           contact: person.contact,
-          avatarUrl: person.photoUrl, // Cloudinary URL
+          avatarUrl: person.avatarUrl, // Cloudinary URL
           avatarPosition: person.avatarPosition,
           avatarScale: person.avatarScale,
           displayOrder: pos.displayOrder,
         };
       });
-    
+
     const studentExecutives = positions
       .filter((pos) => (pos.personId as unknown as PersonData)?.type === "student")
       .map((pos) => {
@@ -274,7 +273,7 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
           studentId: person.studentId,
           contact: person.contact,
           mail: person.email,
-          avatarUrl: person.photoUrl, // Cloudinary URL
+          avatarUrl: person.avatarUrl, // Cloudinary URL
           avatarPosition: person.avatarPosition,
           avatarScale: person.avatarScale,
           linkedin: person.linkedin,
@@ -284,7 +283,7 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
           displayOrder: pos.displayOrder,
         };
       });
-    
+
     // Sort by position hierarchy
     yearData.facultyMembers = sortExecutivesByPosition(facultyMembers);
     yearData.studentExecutives = sortExecutivesByPosition(studentExecutives);
@@ -292,12 +291,12 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
     // Campus structure (like gucc 2022-2023)
     yearData.campuses = {};
     const divisions = orgConfig?.divisions || [];
-    
+
     for (const division of divisions) {
       const divisionPositions = positions.filter(
         (pos) => (pos as unknown as Record<string, unknown>).divisionKey === division.key
       );
-      
+
       const campusFaculty = divisionPositions
         .filter((pos) => (pos.personId as unknown as PersonData)?.type === "faculty")
         .map((pos) => {
@@ -307,13 +306,13 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
             name: person.name,
             designation: person.designation,
             contact: person.contact,
-            avatarUrl: person.photoUrl,
+            avatarUrl: person.avatarUrl,
             avatarPosition: person.avatarPosition,
             avatarScale: person.avatarScale,
             displayOrder: pos.displayOrder,
           };
         });
-      
+
       const campusStudents = divisionPositions
         .filter((pos) => (pos.personId as unknown as PersonData)?.type === "student")
         .map((pos) => {
@@ -324,7 +323,7 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
             studentId: person.studentId,
             contact: person.contact,
             mail: person.email,
-            avatarUrl: person.photoUrl,
+            avatarUrl: person.avatarUrl,
             avatarPosition: person.avatarPosition,
             avatarScale: person.avatarScale,
             linkedin: person.linkedin,
@@ -334,34 +333,24 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
             displayOrder: pos.displayOrder,
           };
         });
-      
+
       yearData.campuses[division.key] = {
+        label: division.label,
         facultyMembers: sortExecutivesByPosition(campusFaculty),
         studentExecutives: sortExecutivesByPosition(campusStudents)
       };
     }
   } else if (executive.organizationType === "wings") {
-    // Wings structure (like gucc 2024-2025)
+    // Wings structure — fully dynamic, iterate over orgConfig.divisions
     yearData.wings = {};
-    yearData.facultyMembers = [];
-    yearData.studentExecutives = [];
-    
-    // Separate VGS positions from main GUCC positions
-    const vgsPositions = positions.filter(
-      (pos) => (pos as unknown as Record<string, unknown>).divisionKey === "vgs"
-    );
-    
-    // Main GUCC positions: either no divisionKey, divisionKey is null, or divisionKey is 'gucc'
-    const mainGuccPositions = positions.filter(
-      (pos) => {
-        const divKey = (pos as unknown as Record<string, unknown>).divisionKey;
-        return !divKey || divKey === null || divKey === "gucc" || divKey === "main";
-      }
-    );
-    
-    // Process VGS wing if it exists
-    if (vgsPositions.length > 0) {
-      const vgsFaculty = vgsPositions
+    const wingDivisions = orgConfig?.divisions || [];
+
+    for (const division of wingDivisions) {
+      const divPositions = positions.filter(
+        (pos) => (pos as unknown as Record<string, unknown>).divisionKey === division.key
+      );
+
+      const divFaculty = divPositions
         .filter((pos) => (pos.personId as unknown as PersonData)?.type === "faculty")
         .map((pos) => {
           const person = pos.personId as unknown as PersonData;
@@ -369,14 +358,14 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
             position: pos.position,
             name: person.name,
             designation: person.designation,
-            avatarUrl: person.photoUrl,
+            avatarUrl: person.avatarUrl,
             avatarPosition: person.avatarPosition,
             avatarScale: person.avatarScale,
             displayOrder: pos.displayOrder,
           };
         });
-      
-      const vgsStudents = vgsPositions
+
+      const divStudents = divPositions
         .filter((pos) => (pos.personId as unknown as PersonData)?.type === "student")
         .map((pos) => {
           const person = pos.personId as unknown as PersonData;
@@ -385,7 +374,7 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
             name: person.name,
             studentId: person.studentId,
             mail: person.email,
-            avatarUrl: person.photoUrl,
+            avatarUrl: person.avatarUrl,
             avatarPosition: person.avatarPosition,
             avatarScale: person.avatarScale,
             linkedin: person.linkedin,
@@ -395,61 +384,30 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
             displayOrder: pos.displayOrder,
           };
         });
-      
-      yearData.wings.vgs = {
+
+      yearData.wings[division.key] = {
+        label: division.label,
         year: executive.year,
-        facultyMembers: sortExecutivesByPosition(vgsFaculty),
-        studentExecutives: sortExecutivesByPosition(vgsStudents)
+        facultyMembers: sortExecutivesByPosition(divFaculty),
+        studentExecutives: sortExecutivesByPosition(divStudents),
       };
     }
-    
-    // Process main GUCC wing
-    const facultyMembers = mainGuccPositions
-      .filter((pos) => (pos.personId as unknown as PersonData)?.type === "faculty")
-      .map((pos) => {
-        const person = pos.personId as unknown as PersonData;
-        return {
-          position: pos.position,
-          name: person.name,
-          designation: person.designation,
-          avatarUrl: person.photoUrl,
-          avatarPosition: person.avatarPosition,
-          avatarScale: person.avatarScale,
-          displayOrder: pos.displayOrder,
-        };
-      });
-    
-    const studentExecutives = mainGuccPositions
-      .filter((pos) => (pos.personId as unknown as PersonData)?.type === "student")
-      .map((pos) => {
-        const person = pos.personId as unknown as PersonData;
-        return {
-          position: pos.position,
-          name: person.name,
-          studentId: person.studentId,
-          mail: person.email,
-          avatarUrl: person.photoUrl,
-          avatarPosition: person.avatarPosition,
-          avatarScale: person.avatarScale,
-          linkedin: person.linkedin,
-          github: person.github,
-          facebook: person.facebook,
-          twitter: person.twitter,
-          displayOrder: pos.displayOrder,
-        };
-      });
-    
-    // Sort and assign main GUCC wing arrays
-    yearData.facultyMembers = sortExecutivesByPosition(facultyMembers);
-    yearData.studentExecutives = sortExecutivesByPosition(studentExecutives);
+
+    // Also store the default division's data at the top level for backward compat
+    const defaultWingDiv = wingDivisions.find((d) => d.isDefault) ?? wingDivisions[0];
+    if (defaultWingDiv && yearData.wings[defaultWingDiv.key]) {
+      yearData.facultyMembers = yearData.wings[defaultWingDiv.key].facultyMembers;
+      yearData.studentExecutives = yearData.wings[defaultWingDiv.key].studentExecutives;
+    } else {
+      yearData.facultyMembers = [];
+      yearData.studentExecutives = [];
+    }
   }
 
   return (
     <div className="container py-4 md:py-8">
-      {/* Admin UI is client-side for interactivity */}
-      <AdminPanel year={year} />
       {/* All executive and campus UI is client-side for interactivity */}
-      <CampusTabs year={year} yearData={yearData as { facultyMembers: unknown[]; studentExecutives: unknown[]; [key: string]: unknown }} />
+      <CampusTabs year={year} yearData={yearData as { facultyMembers: unknown[]; studentExecutives: unknown[];[key: string]: unknown }} />
     </div>
   );
 }

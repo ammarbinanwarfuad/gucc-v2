@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 
 interface Position {
   _id: string;
@@ -27,6 +28,8 @@ export function PositionsList() {
   const [loading, setLoading] = useState(true);
   const [yearFilter, setYearFilter] = useState("");
   const [years, setYears] = useState<string[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<Position | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchYears();
@@ -58,7 +61,7 @@ export function PositionsList() {
     try {
       const params = new URLSearchParams();
       if (yearFilter) params.append("year", yearFilter);
-      
+
       const response = await fetch(`/api/admin/positions?${params}`);
       if (response.ok) {
         const data = await response.json();
@@ -73,24 +76,24 @@ export function PositionsList() {
     }
   };
 
-  const handleDelete = async (id: string, personName: string, position: string) => {
-    if (!confirm(`Remove ${personName} from ${position}?`)) {
-      return;
-    }
-
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const response = await fetch(`/api/admin/positions/${id}`, {
+      const response = await fetch(`/api/admin/positions/${deleteTarget._id}`, {
         method: "DELETE"
       });
-
       if (response.ok) {
         toast.success("Position removed successfully");
+        setDeleteTarget(null);
         fetchPositions();
       } else {
         toast.error("Failed to remove position");
       }
-    } catch (error) {
+    } catch {
       toast.error("Error removing position");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -168,7 +171,7 @@ export function PositionsList() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleDelete(pos._id, pos.personId.name, pos.position)}
+                      onClick={() => setDeleteTarget(pos)}
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -185,6 +188,16 @@ export function PositionsList() {
           <p>No positions found for {yearFilter}.</p>
         </div>
       )}
+
+      <ConfirmationModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title="Remove Position?"
+        description={`Remove ${deleteTarget?.personId.name ?? "this person"} from the ${deleteTarget?.position ?? ""} position? Their person record is kept.`}
+        confirmText={deleting ? "Removing…" : "Remove"}
+        variant="destructive"
+      />
     </div>
   );
 }

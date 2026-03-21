@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/authOptions";
 import { dbConnect } from "@/lib/db/mongoose";
 import { Event } from "@/models/Event";
+import { Certificate } from "@/models/Certificate";
 
 // GET all events
 export async function GET() {
@@ -35,13 +36,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     console.log("Received body:", body);
     console.log("otherGuestsStructured:", body.otherGuestsStructured);
-    
-    const { 
-      title, 
-      description, 
-      date, 
+
+    const {
+      title,
+      description,
+      date,
       time,
-      location, 
+      location,
       bannerUrl,
       category,
       organizer,
@@ -50,7 +51,8 @@ export async function POST(request: Request) {
       participantsPresent,
       participantsTotal,
       ticketInfo,
-      link
+      link,
+      hasCertificate
     } = body;
 
     await dbConnect();
@@ -77,13 +79,31 @@ export async function POST(request: Request) {
       participantsTotal: participantsTotal || 0,
       ticketInfo,
       link,
+      hasCertificate: hasCertificate ?? false,
       links: [],
     };
-    
+
     console.log("Creating event with data:", eventData);
     console.log("otherGuestsStructured being saved:", eventData.otherGuestsStructured);
 
     const event = await Event.create(eventData);
+
+    // Auto-create Certificate config when hasCertificate is enabled
+    if (hasCertificate) {
+      await Certificate.findOneAndUpdate(
+        { eventSlug: slug },
+        {
+          $setOnInsert: {
+            eventSlug: slug,
+            eventTitle: title,
+            eventDate: date ? new Date(date) : "",
+            organization: organizer || "Green University Computer Club (GUCC)",
+            isActive: false,
+          },
+        },
+        { upsert: true, new: true }
+      );
+    }
 
     return NextResponse.json(event, { status: 201 });
   } catch (error) {

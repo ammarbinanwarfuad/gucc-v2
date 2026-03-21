@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Edit, Trash2 } from "lucide-react";
+import { Search, Plus, Edit, Trash2, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { PersonFormDialog } from "./PersonFormDialog";
+import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 
 interface Person {
   _id: string;
@@ -16,6 +18,8 @@ interface Person {
   email?: string;
   avatarUrl?: string;
   isActive: boolean;
+  latestYear?: string;
+  years?: string[];
 }
 
 export function PersonsList() {
@@ -29,20 +33,47 @@ export function PersonsList() {
     type: string;
     [key: string]: unknown;
   } | undefined>(undefined);
+  const [deleteTarget, setDeleteTarget] = useState<Person | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchPersons();
   }, [search]);
 
+  const sortPersons = (list: Person[]) => {
+    // Faculty: sorted by latestYear ascending (2016 first → 2025 last)
+    const faculty = list
+      .filter((p) => p.type === "faculty")
+      .sort((a, b) => {
+        const yA = a.latestYear ?? "0000";
+        const yB = b.latestYear ?? "0000";
+        if (yA !== yB) return yA.localeCompare(yB);
+        return a.name.localeCompare(b.name);
+      });
+    // Students: sorted by studentId ascending
+    const students = list
+      .filter((p) => p.type !== "faculty")
+      .sort((a, b) => {
+        const idA = a.studentId ?? "";
+        const idB = b.studentId ?? "";
+        if (idA && idB) return idA.localeCompare(idB);
+        if (idA) return -1;
+        if (idB) return 1;
+        return a.name.localeCompare(b.name);
+      });
+    return [...faculty, ...students];
+  };
+
   const fetchPersons = async () => {
     try {
       const params = new URLSearchParams();
       if (search) params.append("search", search);
-      
+      params.append("limit", "2000");
+
       const response = await fetch(`/api/admin/persons?${params}`);
       if (response.ok) {
         const data = await response.json();
-        setPersons(data.persons);
+        setPersons(sortPersons(data.persons));
       } else {
         toast.error("Failed to fetch persons");
       }
@@ -53,24 +84,25 @@ export function PersonsList() {
     }
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete ${name}? This will also delete all their positions.`)) {
-      return;
-    }
-
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const response = await fetch(`/api/admin/persons/${id}`, {
+      const response = await fetch(`/api/admin/persons/${deleteTarget._id}`, {
         method: "DELETE"
       });
-
       if (response.ok) {
-        toast.success(`${name} deleted successfully`);
+        toast.success(`${deleteTarget.name} deleted successfully`);
+        setDeleteTarget(null);
         fetchPersons();
       } else {
         toast.error("Failed to delete person");
       }
     } catch (err) {
       console.error("Error deleting person:", err);
+      toast.error("Something went wrong");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -112,58 +144,87 @@ export function PersonsList() {
             <tr>
               <th className="text-left p-4">Name</th>
               <th className="text-left p-4">Type</th>
-              <th className="text-left p-4">ID/Email</th>
+              <th className="text-left p-4">ID / Email</th>
+              <th className="text-left p-4">Years Active</th>
               <th className="text-left p-4">Status</th>
               <th className="text-right p-4">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {persons.map((person) => (
-              <tr key={person._id} className="border-t hover:bg-muted/50">
-                <td className="p-4">
-                  <div className="flex items-center gap-3">
-                    {person.avatarUrl && (
-                      <img
-                        src={person.avatarUrl}
-                        alt={person.name}
-                        className="w-10 h-10 rounded-full object-cover"
-                      />
+            {persons.map((person) => {
+              const sortedYears = (person.years ?? []).slice().sort();
+              const yearRange =
+                sortedYears.length === 0
+                  ? "—"
+                  : sortedYears.length === 1
+                    ? sortedYears[0]
+                    : `${sortedYears[0]}–${sortedYears[sortedYears.length - 1]}`;
+              return (
+                <tr key={person._id} className="border-t hover:bg-muted/50">
+                  <td className="p-4">
+                    <div className="flex items-center gap-3">
+                      {person.avatarUrl && (
+                        <img
+                          src={person.avatarUrl}
+                          alt={person.name}
+                          className="w-10 h-10 rounded-full object-cover"
+                        />
+                      )}
+                      <span className="font-medium">{person.name}</span>
+                    </div>
+                  </td>
+                  <td className="p-4">
+                    <Badge variant={person.type === "student" ? "default" : "secondary"}>
+                      {person.type === "faculty" ? "👨‍🏫 Faculty" : "🎓 Student"}
+                    </Badge>
+                  </td>
+                  <td className="p-4 text-sm text-muted-foreground">
+                    {person.studentId || person.email || "-"}
+                  </td>
+                  <td className="p-4">
+                    <span className="text-sm font-medium">{yearRange}</span>
+                    {sortedYears.length > 0 && (
+                      <span className="ml-1 text-xs text-muted-foreground">
+                        ({sortedYears.length} yr{sortedYears.length !== 1 ? "s" : ""})
+                      </span>
                     )}
-                    <span className="font-medium">{person.name}</span>
-                  </div>
-                </td>
-                <td className="p-4">
-                  <Badge variant={person.type === "student" ? "default" : "secondary"}>
-                    {person.type}
-                  </Badge>
-                </td>
-                <td className="p-4 text-sm text-muted-foreground">
-                  {person.studentId || person.email || "-"}
-                </td>
-                <td className="p-4">
-                  <Badge variant={person.isActive ? "default" : "outline"}>
-                    {person.isActive ? "Active" : "Inactive"}
-                  </Badge>
-                </td>
-                <td className="p-4">
-                  <div className="flex justify-end gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => {
-                      setSelectedPerson(person as unknown as { _id: string; name: string; type: string; [key: string]: unknown });
-                      setDialogOpen(true);
-                    }}>
-                      <Edit className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDelete(person._id, person.name)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="p-4">
+                    <Badge variant={person.isActive ? "default" : "outline"}>
+                      {person.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </td>
+                  <td className="p-4">
+                    <div className="flex justify-end gap-1">
+                      {person.studentId && (
+                        <Link href={`/executives/profile/${person.studentId}`} target="_blank">
+                          <Button variant="ghost" size="sm" title="View public profile">
+                            <ExternalLink className="w-4 h-4" />
+                          </Button>
+                        </Link>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedPerson(person as unknown as { _id: string; name: string; type: string;[key: string]: unknown });
+                          setDialogOpen(true);
+                        }}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setDeleteTarget(person)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -179,6 +240,16 @@ export function PersonsList() {
         onOpenChange={setDialogOpen}
         person={selectedPerson}
         onSuccess={fetchPersons}
+      />
+
+      <ConfirmationModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title="Delete Person?"
+        description={`This will permanently delete ${deleteTarget?.name ?? "this person"} and all their position records across all years.`}
+        confirmText={deleting ? "Deleting…" : "Delete"}
+        variant="destructive"
       />
     </div>
   );

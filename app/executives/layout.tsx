@@ -1,7 +1,8 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getAvailableYears, isStudentId } from "@/app/executives/util";
+import { isStudentId } from "@/app/executives/util";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ExecutivesLayout({
@@ -12,9 +13,20 @@ export default function ExecutivesLayout({
   const pathname = usePathname();
   const router = useRouter();
   const currentYear = pathname.split("/").pop();
-  const availableYears = getAvailableYears().sort(
-    (a, b) => Number.parseInt(b) - Number.parseInt(a)
-  );
+  const [availableYears, setAvailableYears] = useState<string[]>([]);
+
+  useEffect(() => {
+    fetch("/api/executives/years")
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data.years)) {
+          setAvailableYears(data.years);
+        }
+      })
+      .catch(() => {
+        // silently fail — tabs won't render if API is unreachable
+      });
+  }, []);
 
   const handleYearChange = (year: string) => {
     router.push(`/executives/${year}`);
@@ -29,17 +41,17 @@ export default function ExecutivesLayout({
         <div className="container">
           <h1 className="text-3xl font-bold tracking-tight">GUCC Executives</h1>
           <p className="text-muted-foreground max-w-[700px] mt-2">
-            {isViewingStudentProfile 
+            {isViewingStudentProfile
               ? "Executive Profile - Dedicated members who have contributed to the Green University Computer Club"
               : "Meet the dedicated executives who have led the Green University Computer Club"
             }
           </p>
-          
+
           {!isViewingStudentProfile && (
             <div className="flex justify-center mt-6 mb-4">
               <div className="max-w-full overflow-x-auto border rounded-lg border-2 border-gray-200 dark:border-white-100">
-                <Tabs 
-                  value={currentYear} 
+                <Tabs
+                  value={currentYear}
                   onValueChange={handleYearChange}
                   className="w-full min-w-max"
                 >

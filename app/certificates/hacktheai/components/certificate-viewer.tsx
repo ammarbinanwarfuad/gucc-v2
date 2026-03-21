@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { CertificateTemplate } from './certificate-template'
 import { DownloadButtons } from './download-buttons'
 import { Participant, TeamMember } from '@/lib/certificates/hacktheai'
@@ -8,9 +8,10 @@ import { Participant, TeamMember } from '@/lib/certificates/hacktheai'
 interface CertificateViewerProps {
   participant: Participant
   verifiedEmail?: string
+  certificateText?: string
 }
 
-export function CertificateViewer({ participant, verifiedEmail }: CertificateViewerProps) {
+export function CertificateViewer({ participant, verifiedEmail, certificateText }: CertificateViewerProps) {
   // Find the member index that matches the verified email
   const defaultMemberIndex = useMemo(() => {
     if (!verifiedEmail) return 0
@@ -28,6 +29,13 @@ export function CertificateViewer({ participant, verifiedEmail }: CertificateVie
   )
 
   const [selectedMember, setSelectedMember] = useState<TeamMember>(initialMember)
+
+  const [verifyUrl, setVerifyUrl] = useState('')
+  useEffect(() => {
+    setVerifyUrl(
+      `${window.location.origin}/certificates/hacktheai/verify?team=${encodeURIComponent(participant.teamName)}&email=${encodeURIComponent(selectedMember.email)}`
+    )
+  }, [participant.teamName, selectedMember.email])
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -67,6 +75,8 @@ export function CertificateViewer({ participant, verifiedEmail }: CertificateVie
             eventName="HackTheAI"
             eventDate="22/23/24 September, 2025"
             organization="Green University Computer Club (GUCC)"
+            certificateText={certificateText}
+            verifyUrl={verifyUrl}
           />
         </div>
       </div>

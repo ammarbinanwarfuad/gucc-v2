@@ -29,6 +29,7 @@ export interface IEvent extends Document {
   ticketInfo?: string;
   link?: string;
   links: IEventLink[];
+  hasCertificate?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -63,6 +64,7 @@ const EventSchema = new Schema<IEvent>(
         url: { type: String, required: true },
       },
     ],
+    hasCertificate: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

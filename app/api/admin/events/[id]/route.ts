@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/authOptions";
 import { dbConnect } from "@/lib/db/mongoose";
 import { Event } from "@/models/Event";
+import { Certificate } from "@/models/Certificate";
 
 // PUT update event
 export async function PUT(
@@ -18,13 +19,13 @@ export async function PUT(
     const body = await request.json();
     console.log("PUT - Received body:", body);
     console.log("PUT - otherGuestsStructured:", body.otherGuestsStructured);
-    
-    const { 
-      title, 
-      description, 
-      date, 
+
+    const {
+      title,
+      description,
+      date,
       time,
-      location, 
+      location,
       bannerUrl,
       category,
       organizer,
@@ -33,7 +34,8 @@ export async function PUT(
       participantsPresent,
       participantsTotal,
       ticketInfo,
-      link
+      link,
+      hasCertificate
     } = body;
 
     await dbConnect();
@@ -62,12 +64,30 @@ export async function PUT(
         participantsTotal: participantsTotal || 0,
         ticketInfo,
         link,
+        hasCertificate: hasCertificate ?? false,
       },
       { new: true }
     );
 
     if (!event) {
       return NextResponse.json({ error: "Event not found" }, { status: 404 });
+    }
+
+    // Auto-create Certificate config when hasCertificate is enabled
+    if (hasCertificate) {
+      await Certificate.findOneAndUpdate(
+        { eventSlug: slug },
+        {
+          $setOnInsert: {
+            eventSlug: slug,
+            eventTitle: title,
+            eventDate: date ? new Date(date) : "",
+            organization: organizer || "Green University Computer Club (GUCC)",
+            isActive: false,
+          },
+        },
+        { upsert: true, new: true }
+      );
     }
 
     return NextResponse.json(event);

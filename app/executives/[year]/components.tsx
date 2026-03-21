@@ -1,11 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { RESIZE_AVATAR } from "@/app/config";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Card,
@@ -20,14 +17,10 @@ import {
   Code2,
   Crown,
   GraduationCap,
-  Loader2,
-  Save,
   UserCog,
   Users,
   User,
   Trophy,
-  ZoomIn,
-  ZoomOut,
   HandCoins,
   FileText,
   ClipboardList,
@@ -43,113 +36,34 @@ import type { Executive } from "@/app/executives/util";
 
 export function ExecutiveCard({
   executive,
-  isResizeMode,
 }: {
   executive: Executive;
-  isResizeMode: boolean;
 }) {
   const router = useRouter();
-  const [position, setPosition] = useState(
-    executive.avatarPosition || { x: 0, y: 0 }
-  );
-  const [isDragging, setIsDragging] = useState(false);
-  const [startPos, setStartPos] = useState({ x: 0, y: 0 });
   const imageRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (!isResizeMode) return;
-    setIsDragging(true);
-    setStartPos({ x: e.clientX, y: e.clientY });
-  };
-
-  const handleMouseMove = (e: MouseEvent) => {
-    if (!isDragging || !isResizeMode) return;
-
-    const dx = e.clientX - startPos.x;
-    const dy = e.clientY - startPos.y;
-
-    setPosition((prev) => ({
-      x: prev.x + dx,
-      y: prev.y + dy,
-    }));
-
-    setStartPos({ x: e.clientX, y: e.clientY });
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
+  const position = executive.avatarPosition || { x: 0, y: 0 };
+  const scale = executive.avatarScale || 1;
 
   const handleCardClick = (e: React.MouseEvent) => {
-    // Only navigate if not in resize mode and executive has a student ID
-    if (!isResizeMode && executive.studentId && executive.studentId.length === 9) {
-      // Prevent navigation if clicking on social media links or resize controls
+    if (executive.studentId && executive.studentId.length === 9) {
       const target = e.target as HTMLElement;
-      if (target.closest('a') || target.closest('button') || target.closest('.resize-controls')) {
-        return;
-      }
-      
-      router.push(`/executives/${executive.studentId}`);
+      if (target.closest('a') || target.closest('button')) return;
+      router.push(`/executives/profile/${executive.studentId}`);
     }
   };
-
-  const saveAvatarSettings = async () => {
-    if (!isResizeMode) return;
-
-    try {
-      const response = await fetch("/api/save-avatar", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          studentId: executive.studentId,
-          avatarPosition: position,
-          avatarScale: 1,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to save avatar settings");
-      }
-
-      await response.json();
-      alert(`Avatar settings for ${executive.name} saved successfully!`);
-    } catch (error) {
-      console.error("Error saving avatar settings:", error);
-      alert(
-        `Error saving avatar settings: ${
-          error instanceof Error ? error.message : "Unknown error"
-        }`
-      );
-    }
-  };
-
-  useEffect(() => {
-    if (isResizeMode) {
-      window.addEventListener("mousemove", handleMouseMove);
-      window.addEventListener("mouseup", handleMouseUp);
-
-      return () => {
-        window.removeEventListener("mousemove", handleMouseMove);
-        window.removeEventListener("mouseup", handleMouseUp);
-      };
-    }
-  }, [isDragging, startPos, isResizeMode]);
 
   // Card Hover Effect for Social Media Icons
   const hasSocialLinks = executive.linkedin || executive.github || executive.facebook || executive.twitter || executive.mail;
-  
+
   return (
     <div className="relative group">
       {/* Executive Card */}
-      <Card 
-        className={`overflow-hidden min-h-[7.5rem] h-auto relative hover:shadow-lg transition-shadow duration-300 ${
-          !isResizeMode && executive.studentId && executive.studentId.length === 9 
-            ? 'cursor-pointer hover:shadow-xl' 
-            : ''
-        }`}
+      <Card
+        className={`overflow-hidden min-h-[7.5rem] h-auto relative hover:shadow-lg transition-shadow duration-300 ${executive.studentId && executive.studentId.length === 9
+          ? 'cursor-pointer hover:shadow-xl'
+          : ''
+          }`}
         onClick={handleCardClick}
       >
         <div className="relative">
@@ -157,13 +71,10 @@ export function ExecutiveCard({
             {/* Avatar */}
             <div
               ref={imageRef}
-              className={`absolute -right-8 -top-4 w-40 h-40 opacity-100 transition-opacity ${
-                isResizeMode ? "cursor-move" : ""
-              }`}
+              className="absolute -right-8 -top-4 w-40 h-40 opacity-100 transition-opacity"
               style={{
                 transform: `translate(${position.x}px, ${position.y}px)`,
               }}
-              onMouseDown={handleMouseDown}
             >
               {executive.avatarUrl && (
                 <Image
@@ -172,7 +83,7 @@ export function ExecutiveCard({
                   width={160}
                   height={160}
                   className="object-contain"
-                  style={{ transform: `scale(1)` }}
+                  style={{ transform: `scale(${scale})`, transformOrigin: "center bottom" }}
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
                     target.style.display = "none";
@@ -187,7 +98,8 @@ export function ExecutiveCard({
                   width={160}
                   height={160}
                   className="object-contain"
-                  style={{ transform: `scale(1)` }}
+                  style={{ transform: `scale(${scale})`, transformOrigin: "center bottom" }}
+                  unoptimized
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
                     target.style.display = "none";
@@ -210,7 +122,7 @@ export function ExecutiveCard({
             </div>
           </CardHeader>
         </div>
-        
+
       </Card>
 
       {/* Social Media Links - Enhanced for Dark Mode */}
@@ -229,9 +141,9 @@ export function ExecutiveCard({
             </a>
           )}
           {executive.github && (
-            <a 
-              href={executive.github} 
-              target="_blank" 
+            <a
+              href={executive.github}
+              target="_blank"
               rel="noopener noreferrer"
               className="p-1.5 rounded-full hover:bg-accent transition-all duration-200 group/link hover:scale-110"
               title="GitHub Profile"
@@ -265,9 +177,9 @@ export function ExecutiveCard({
             </a>
           )}
           {executive.mail && (
-            <a 
-              href={`mailto:${executive.mail}`} 
-              target="_blank" 
+            <a
+              href={`mailto:${executive.mail}`}
+              target="_blank"
               rel="noopener noreferrer"
               className="p-1.5 rounded-full hover:bg-accent transition-all duration-200 group/link hover:scale-110"
               title="Send Email"
@@ -278,198 +190,68 @@ export function ExecutiveCard({
           )}
         </div>
       )}
-
-      {isResizeMode && (
-        <div className="p-4 bg-muted/20 rounded-b-lg resize-controls">
-          <div className="flex items-center gap-2 mb-2">
-            <ZoomOut className="h-4 w-4" />
-            <Slider
-              value={[1]}
-              min={0.5}
-              max={2}
-              step={0.1}
-              onValueChange={() => {}}
-              className="flex-1"
-            />
-            <ZoomIn className="h-4 w-4" />
-          </div>
-          <div className="text-xs text-muted-foreground mb-3">
-            Position: X:{position.x.toFixed(0)}, Y:{position.y.toFixed(0)} |
-            Scale: 1
-          </div>
-          <div className="flex justify-center">
-            <Button onClick={saveAvatarSettings} className="w-full">
-              <Save className="h-4 w-4 mr-2" /> Save Avatar Settings
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
-export function AdminPanel({ year }: { year: string }) {
-  const [isResizeMode, setIsResizeMode] = useState(RESIZE_AVATAR);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-
-  // Simple admin check - in a real app, this would use authentication
-  const checkAdminStatus = () => {
-    const password = prompt("Enter admin password:");
-    if (password === "gucc-admin") {
-      // This is just for demo purposes
-      setIsAdmin(true);
-      return true;
-    }
-    return false;
-  };
-
-  const toggleResizeMode = () => {
-    if (!isAdmin && !checkAdminStatus()) {
-      return;
-    }
-    setIsResizeMode(!isResizeMode);
-  };
-
-  // Function to save all changes to executives.json
-  const saveAllChanges = async () => {
-    if (!isAdmin && !checkAdminStatus()) {
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      const response = await fetch("/api/save-all-changes", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          year,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to save changes");
-      }
-
-      alert("All changes saved successfully!");
-    } catch (error) {
-      console.error("Error saving changes:", error);
-      alert(
-        `Error saving changes: ${
-          error instanceof Error ? error.message : "Unknown error"
-        }`
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  return (
-    <>
-      {isAdmin && (
-        <div className="mb-4 p-4 bg-yellow-50/80 dark:bg-yellow-950/20 border border-yellow-200/50 dark:border-yellow-800/30 rounded-lg backdrop-blur-sm">
-          <div className="flex items-center justify-between">
-            <div className="text-sm text-yellow-800 dark:text-yellow-200">
-              <span className="font-medium">Admin Mode</span> - You can{" "}
-              {isResizeMode ? "disable" : "enable"} avatar resize mode
-            </div>
-            <Button
-              variant={isResizeMode ? "destructive" : "outline"}
-              size="sm"
-              onClick={toggleResizeMode}
-              className="border-yellow-300 dark:border-yellow-700 hover:bg-yellow-100 dark:hover:bg-yellow-900/30"
-            >
-              {isResizeMode ? "Disable Resize Mode" : "Enable Resize Mode"}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-2">
-          {isResizeMode && (
-            <Button
-              variant="default"
-              onClick={saveAllChanges}
-              disabled={isSaving}
-              className="bg-primary hover:bg-primary/90"
-            >
-              {isSaving ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="mr-2 h-4 w-4" />
-                  Save All Changes
-                </>
-              )}
-            </Button>
-          )}
-        </div>
-      </div>
-    </>
-  );
+export function AdminPanel(_props: { year: string }) {
+  // Moved to admin panel — no-op on public page
+  return null;
 }
 
-export function CampusTabs({ year, yearData }: { year: string; yearData: { facultyMembers: unknown[]; studentExecutives: unknown[]; [key: string]: unknown } }) {
-  const [, setActiveCampus] = useState("permanent");
-  const [isResizeMode] = useState(RESIZE_AVATAR);
+export function CampusTabs({ year: _year, yearData }: { year: string; yearData: { facultyMembers: unknown[]; studentExecutives: unknown[];[key: string]: unknown } }) {
 
   if (yearData?.campuses) {
+    // Fully dynamic — derive tabs from actual division keys in the data
+    // Object.entries preserves insertion order; page.tsx inserts divisions in orgConfig order
+    const campusEntries = Object.entries(
+      yearData.campuses as Record<string, { label?: string; facultyMembers: unknown[]; studentExecutives: unknown[] }>
+    );
+    const defaultTab = campusEntries[0]?.[0] ?? "";
+
     return (
-      <Tabs
-        defaultValue={year === "2023" ? "merged" : "city"}
-        className="mt-8"
-        onValueChange={setActiveCampus}
-      >
+      <Tabs defaultValue={defaultTab} className="mt-8">
         <div className="flex justify-center mb-8">
           <TabsList>
-            <TabsTrigger value={year === "2023" ? "merged" : "city"}>
-              {year === "2023" ? "Merged Campus" : "City Campus"}
-            </TabsTrigger>
-            <TabsTrigger value="permanent">
-              Permanent Campus
-            </TabsTrigger>
+            {campusEntries.map(([key, data]) => (
+              <TabsTrigger key={key} value={key}>
+                {data.label ?? key}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </div>
-
-        <TabsContent value="permanent">
-          {renderCampusContent(
-            yearData.campuses.permanent,
-            isResizeMode
-          )}
-        </TabsContent>
-        <TabsContent value={year === "2023" ? "merged" : "city"}>
-          {renderCampusContent(
-            yearData.campuses[year === "2023" ? "merged" : "city"],
-            isResizeMode
-          )}
-        </TabsContent>
+        {campusEntries.map(([key, data]) => (
+          <TabsContent key={key} value={key}>
+            {renderCampusContent(data as Record<string, unknown>)}
+          </TabsContent>
+        ))}
       </Tabs>
     );
   }
 
   if (yearData?.wings) {
+    // Fully dynamic — derive tabs from actual wing keys in the data
+    const wingsEntries = Object.entries(
+      yearData.wings as Record<string, { label?: string; facultyMembers: unknown[]; studentExecutives: unknown[] }>
+    );
+    const defaultTab = wingsEntries[0]?.[0] ?? "";
+
     return (
-      <Tabs defaultValue={"gucc"} className="mt-8" onValueChange={setActiveCampus}>
+      <Tabs defaultValue={defaultTab} className="mt-8">
         <div className="flex justify-center mb-8">
           <TabsList>
-            <TabsTrigger value={"gucc"}>GUCC</TabsTrigger>
-            <TabsTrigger value="vgs">VGS</TabsTrigger>
+            {wingsEntries.map(([key, data]) => (
+              <TabsTrigger key={key} value={key}>
+                {data.label ?? key.toUpperCase()}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </div>
-
-        <TabsContent value="gucc">
-          {renderCampusContent(yearData, isResizeMode)}
-        </TabsContent>
-        <TabsContent value="vgs">
-          {renderCampusContent(yearData.wings.vgs, isResizeMode)}
-        </TabsContent>
+        {wingsEntries.map(([key, data]) => (
+          <TabsContent key={key} value={key}>
+            {renderCampusContent(data as Record<string, unknown>)}
+          </TabsContent>
+        ))}
       </Tabs>
     );
   }
@@ -488,7 +270,6 @@ export function CampusTabs({ year, yearData }: { year: string; yearData: { facul
               <ExecutiveCard
                 key={index}
                 executive={faculty as Executive}
-                isResizeMode={isResizeMode}
               />
             ))}
           </div>
@@ -506,7 +287,6 @@ export function CampusTabs({ year, yearData }: { year: string; yearData: { facul
               <ExecutiveCard
                 key={index}
                 executive={executive as Executive}
-                isResizeMode={isResizeMode}
               />
             ))}
           </div>
@@ -516,7 +296,8 @@ export function CampusTabs({ year, yearData }: { year: string; yearData: { facul
   );
 }
 
-export function renderCampusContent(campus: Record<string, unknown>, isResizeMode: boolean) {
+export function renderCampusContent(campus: Record<string, unknown> | undefined | null) {
+  if (!campus) return null;
   return (
     <>
       <section className="mb-12">
@@ -529,7 +310,6 @@ export function renderCampusContent(campus: Record<string, unknown>, isResizeMod
             <ExecutiveCard
               key={index}
               executive={faculty as Executive}
-              isResizeMode={isResizeMode}
             />
           ))}
         </div>
@@ -545,7 +325,6 @@ export function renderCampusContent(campus: Record<string, unknown>, isResizeMod
             <ExecutiveCard
               key={index}
               executive={executive as Executive}
-              isResizeMode={isResizeMode}
             />
           ))}
         </div>
@@ -595,7 +374,7 @@ export function getRoleIcon(position: string) {
 }
 
 export function getRoleName(position: string) {
-  
+
   // For presentation purposes, capitalize first letter of each word
   return position
     .split(' ')
@@ -636,6 +415,7 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
                 width={120}
                 height={120}
                 className="rounded-full object-cover border-4 border-primary/20"
+                unoptimized
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
                   target.style.display = "none";
@@ -647,19 +427,19 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
               </div>
             )}
           </div>
-          
+
           <div>
             <h1 className="text-3xl font-bold mb-2">{sortedExecutives[0].name}</h1>
             <p className="text-xl text-muted-foreground mb-2">
               Student ID: {sortedExecutives[0].studentId}
             </p>
-            
+
             {/* Social Media Links */}
             <div className="flex gap-3">
               {sortedExecutives[0].linkedin && (
-                <a 
-                  href={sortedExecutives[0].linkedin} 
-                  target="_blank" 
+                <a
+                  href={sortedExecutives[0].linkedin}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-600 hover:text-blue-800 transition-colors"
                 >
@@ -667,9 +447,9 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
                 </a>
               )}
               {sortedExecutives[0].github && (
-                <a 
-                  href={sortedExecutives[0].github} 
-                  target="_blank" 
+                <a
+                  href={sortedExecutives[0].github}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-gray-800 hover:text-gray-600 transition-colors"
                 >
@@ -677,9 +457,9 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
                 </a>
               )}
               {sortedExecutives[0].facebook && (
-                <a 
-                  href={sortedExecutives[0].facebook} 
-                  target="_blank" 
+                <a
+                  href={sortedExecutives[0].facebook}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-600 hover:text-blue-800 transition-colors"
                 >
@@ -687,9 +467,9 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
                 </a>
               )}
               {sortedExecutives[0].twitter && (
-                <a 
-                  href={sortedExecutives[0].twitter} 
-                  target="_blank" 
+                <a
+                  href={sortedExecutives[0].twitter}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-400 hover:text-blue-600 transition-colors"
                 >
@@ -697,8 +477,8 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
                 </a>
               )}
               {sortedExecutives[0].mail && (
-                <a 
-                  href={sortedExecutives[0].mail} 
+                <a
+                  href={sortedExecutives[0].mail}
                   className="text-red-600 hover:text-red-800 transition-colors"
                 >
                   <Mail className="h-5 w-5" />
@@ -712,7 +492,7 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
       {/* Executive Positions Timeline */}
       <div className="space-y-6">
         <h2 className="text-2xl font-bold mb-4">Executive Positions</h2>
-        
+
         {sortedExecutives.map((executive, index) => (
           <Card key={`${executive.year}-${index}`} className="relative">
             <CardHeader>
@@ -731,7 +511,7 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
                     )}
                   </CardDescription>
                 </div>
-                
+
                 {/* Timeline indicator */}
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 bg-primary rounded-full"></div>
@@ -751,7 +531,7 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
             <CardDescription>Total Positions Held</CardDescription>
           </CardHeader>
         </Card>
-        
+
         <Card>
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">
@@ -760,7 +540,7 @@ export function ExecutiveProfile({ executives }: { executives: import("@/app/exe
             <CardDescription>Years Active</CardDescription>
           </CardHeader>
         </Card>
-        
+
         <Card>
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">
