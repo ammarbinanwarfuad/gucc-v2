@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { Metadata } from "next";
 import { dbConnect } from "@/lib/db/mongoose";

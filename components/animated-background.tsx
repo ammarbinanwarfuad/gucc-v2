@@ -7,16 +7,17 @@ export const AnimatedBackground = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
 
     // Scene setup
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    
+
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    containerRef.current.appendChild(renderer.domElement);
+    container.appendChild(renderer.domElement);
 
     // Create particles
     const particlesGeometry = new THREE.BufferGeometry();
@@ -31,7 +32,7 @@ export const AnimatedBackground = () => {
 
     // Check if dark mode is active
     const isDarkMode = document.documentElement.classList.contains('dark');
-    
+
     // Material with theme-aware colors
     const particlesMaterial = new THREE.PointsMaterial({
       size: 0.006, // Slightly larger particles
@@ -127,11 +128,9 @@ export const AnimatedBackground = () => {
 
     // Cleanup
     return () => {
-      const container = containerRef.current;
-      container?.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
       observer.disconnect();
-      container?.removeChild(renderer.domElement);
+      container.removeChild(renderer.domElement);
       scene.remove(particlesMesh);
       scene.remove(particlesMesh2);
       particlesGeometry.dispose();

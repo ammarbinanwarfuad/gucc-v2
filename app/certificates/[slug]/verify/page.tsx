@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { CertificateVerifyClient } from "./certificate-verify-client";
 
 async function getParticipantById(

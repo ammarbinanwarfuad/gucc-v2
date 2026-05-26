@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useState } from "react";
@@ -14,8 +15,6 @@ interface ExecutiveCertificateClientProps {
 
 export function ExecutiveCertificateClient({
     personName,
-    role,
-    wing,
     year,
     templateUrl,
     certificateText,

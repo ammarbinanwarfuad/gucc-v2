@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import type { Course, CourseSection } from "../../data/courses"
 import { shuffleArray } from "../utils/suffleArray"
 
@@ -189,8 +190,8 @@ function generateCombinationsRecursive(
     )
 
     currentCombination.pop()
-    if(allCombinations.length >= 100){
-            return
+    if (allCombinations.length >= 100) {
+      return
     }
   }
 }

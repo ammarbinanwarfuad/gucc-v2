@@ -37,7 +37,7 @@ export function PositionFormDialog({ open, onOpenChange, position, onSuccess }: 
   const [divisions, setDivisions] = useState<{ key: string; label: string }[]>([]);
   const [persons, setPersons] = useState<Person[]>([]);
   const [years, setYears] = useState<{ year: string; organizationType: string }[]>([]);
-  
+
   const [formData, setFormData] = useState({
     personId: position ? (typeof position.personId === 'string' ? position.personId : position.personId._id) : "",
     year: position?.year || "",
@@ -146,9 +146,6 @@ export function PositionFormDialog({ open, onOpenChange, position, onSuccess }: 
       setLoading(false);
     }
   };
-
-  const selectedPerson = persons.find((p) => p._id === formData.personId);
-  const selectedYear = years.find((y) => y.year === formData.year);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

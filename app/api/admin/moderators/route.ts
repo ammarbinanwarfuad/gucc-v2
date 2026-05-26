@@ -63,7 +63,8 @@ export async function POST(request: Request) {
     });
 
     // Remove password from response
-    const { passwordHash: _, ...moderatorData } = moderator.toObject();
+    const moderatorData = moderator.toObject();
+    delete (moderatorData as { passwordHash?: string }).passwordHash;
 
     return NextResponse.json(moderatorData, { status: 201 });
   } catch (error) {

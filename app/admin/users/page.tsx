@@ -47,8 +47,6 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState<User | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{ isOpen: boolean; userId: string | null; userEmail: string }>({ isOpen: false, userId: null, userEmail: "" });
   const [formData, setFormData] = useState({
     name: "",
@@ -154,11 +152,6 @@ export default function AdminUsersPage() {
       password: "",
       role: "user",
     });
-  }
-
-  function openEditDialog(user: User) {
-    setEditingUser(user);
-    setIsEditDialogOpen(true);
   }
 
   if (!session || !isSuperadmin(session.user)) {
@@ -320,8 +313,8 @@ export default function AdminUsersPage() {
                   <TableCell>
                     <div className="flex gap-1 flex-wrap">
                       {user.roles.map((role) => (
-                        <Badge 
-                          key={role} 
+                        <Badge
+                          key={role}
                           variant={role === "superadmin" ? "destructive" : role === "moderator" ? "default" : "secondary"}
                         >
                           {role}
@@ -339,7 +332,6 @@ export default function AdminUsersPage() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => openEditDialog(user)}
                           >
                             <Edit className="h-4 w-4" />
                           </Button>

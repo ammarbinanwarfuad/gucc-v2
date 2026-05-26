@@ -13,16 +13,44 @@ import { MessageModal } from "./message-modal"
 // RAG API endpoint
 const RAG_API_URL = "https://andrewvelox-gucc-rag-agent.hf.space"
 
+interface PredefinedQuestion {
+  question: string
+  answer: string
+}
+
+const predefinedQuestions: PredefinedQuestion[] = [
+  {
+    question: "What is GUCC?",
+    answer:
+      "GUCC (Green University Computer Club) is a student-driven non-profit and non-political organization operating in collaboration with the Department of Computer Science and Engineering at Green University of Bangladesh.",
+  },
+  {
+    question: "How can I join GUCC?",
+    answer:
+      "You can join GUCC by registering through our website or visiting our office at the CSE department. Membership is open to all CSE students at Green University.",
+  },
+  {
+    question: "What events does GUCC organize?",
+    answer:
+      "GUCC organizes various events including workshops, seminars, coding competitions, hackathons, tech talks, and industry visits to enhance students' technical and professional skills.",
+  },
+  {
+    question: "How can GUCC help my career?",
+    answer:
+      "GUCC helps your career by providing networking opportunities, skill development workshops, industry connections, mentorship programs, and hands-on project experience in various technology domains.",
+  },
+  {
+    question: "What are the benefits of being a GUCC member?",
+    answer:
+      "Benefits include access to exclusive workshops, networking with industry professionals, participation in competitions, leadership opportunities, technical resources, and being part of a community of like-minded tech enthusiasts.",
+  },
+]
+
 interface Message {
   text: string
   role: "user" | "model"
   timestamp: Date
   sources?: string[]
-}
-
-interface PredefinedQuestion {
-  question: string
-  answer: string
 }
 
 export default function Chatbot() {
@@ -43,7 +71,7 @@ export default function Chatbot() {
     try {
       const savedMessages = sessionStorage.getItem('gucc-chat-messages')
       const savedSessionId = sessionStorage.getItem('gucc-chat-session')
-      
+
       if (savedMessages) {
         const parsed = JSON.parse(savedMessages)
         // Convert timestamp strings back to Date objects
@@ -53,7 +81,7 @@ export default function Chatbot() {
         }))
         setMessages(messagesWithDates)
       }
-      
+
       if (savedSessionId) {
         setSessionId(savedSessionId)
       }
@@ -83,35 +111,6 @@ export default function Chatbot() {
       console.error('Failed to save session:', error)
     }
   }, [sessionId])
-
-  // Define predefined questions and answers
-  const predefinedQuestions: PredefinedQuestion[] = [
-    {
-      question: "What is GUCC?",
-      answer:
-        "GUCC (Green University Computer Club) is a student-driven non-profit and non-political organization operating in collaboration with the Department of Computer Science and Engineering at Green University of Bangladesh.",
-    },
-    {
-      question: "How can I join GUCC?",
-      answer:
-        "You can join GUCC by registering through our website or visiting our office at the CSE department. Membership is open to all CSE students at Green University.",
-    },
-    {
-      question: "What events does GUCC organize?",
-      answer:
-        "GUCC organizes various events including workshops, seminars, coding competitions, hackathons, tech talks, and industry visits to enhance students' technical and professional skills.",
-    },
-    {
-      question: "How can GUCC help my career?",
-      answer:
-        "GUCC helps your career by providing networking opportunities, skill development workshops, industry connections, mentorship programs, and hands-on project experience in various technology domains.",
-    },
-    {
-      question: "What are the benefits of being a GUCC member?",
-      answer:
-        "Benefits include access to exclusive workshops, networking with industry professionals, participation in competitions, leadership opportunities, technical resources, and being part of a community of like-minded tech enthusiasts.",
-    },
-  ]
 
   // Check screen size
   useEffect(() => {
@@ -248,7 +247,7 @@ export default function Chatbot() {
 
       return true
     },
-    [predefinedQuestions],
+    [],
   )
 
   const handleSendMessage = useCallback(
@@ -279,8 +278,7 @@ export default function Chatbot() {
       try {
         // First, try to query the RAG API for document-based answers
         let ragResponse = null
-        let ragError = null
-        
+
         try {
           const ragApiResponse = await fetch(`${RAG_API_URL}/rag/queries/ask/`, {
             method: "POST",
@@ -295,10 +293,9 @@ export default function Chatbot() {
           if (ragApiResponse.ok) {
             ragResponse = await ragApiResponse.json()
           } else {
-            ragError = "RAG API unavailable"
+            console.log("RAG API unavailable")
           }
         } catch (err) {
-          ragError = "RAG API connection failed"
           console.log("RAG API error:", err)
         }
 
@@ -399,7 +396,7 @@ export default function Chatbot() {
   const getUnaskedQuestions = useCallback(() => {
     const askedQuestions = messages.filter((msg) => msg.role === "user").map((msg) => msg.text)
     return predefinedQuestions.filter((item) => !askedQuestions.includes(item.question))
-  }, [messages, predefinedQuestions])
+  }, [messages])
 
   return (
     <div className="flex flex-col h-full w-full overflow-hidden">

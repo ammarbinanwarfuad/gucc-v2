@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import React from 'react';
 import { ImageResponse } from '@vercel/og';
 import fs from 'fs';
@@ -93,6 +94,7 @@ export async function generateOGImage(props: { post: Post; outputPath: string })
               >
                 <img
                   src="https://github.com/nurulhudaapon.png"
+                  alt="Author avatar"
                   width="80"
                   height="80"
                   style={{

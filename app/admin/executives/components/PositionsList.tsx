@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
@@ -31,17 +31,7 @@ export function PositionsList() {
   const [deleteTarget, setDeleteTarget] = useState<Position | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    fetchYears();
-  }, []);
-
-  useEffect(() => {
-    if (yearFilter) {
-      fetchPositions();
-    }
-  }, [yearFilter]);
-
-  const fetchYears = async () => {
+  const fetchYears = useCallback(async () => {
     try {
       const response = await fetch("/api/admin/executives");
       if (response.ok) {
@@ -52,12 +42,12 @@ export function PositionsList() {
           setYearFilter(yearsList[0]);
         }
       }
-    } catch (error) {
+    } catch {
       toast.error("Error fetching years");
     }
-  };
+  }, []);
 
-  const fetchPositions = async () => {
+  const fetchPositions = useCallback(async () => {
     try {
       const params = new URLSearchParams();
       if (yearFilter) params.append("year", yearFilter);
@@ -74,7 +64,17 @@ export function PositionsList() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [yearFilter]);
+
+  useEffect(() => {
+    fetchYears();
+  }, [fetchYears]);
+
+  useEffect(() => {
+    if (yearFilter) {
+      fetchPositions();
+    }
+  }, [yearFilter, fetchPositions]);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;

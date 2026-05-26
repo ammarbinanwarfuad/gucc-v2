@@ -1,6 +1,7 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,10 +37,6 @@ export function PersonsList() {
   const [deleteTarget, setDeleteTarget] = useState<Person | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    fetchPersons();
-  }, [search]);
-
   const sortPersons = (list: Person[]) => {
     // Faculty: sorted by latestYear ascending (2016 first → 2025 last)
     const faculty = list
@@ -64,7 +61,7 @@ export function PersonsList() {
     return [...faculty, ...students];
   };
 
-  const fetchPersons = async () => {
+  const fetchPersons = useCallback(async () => {
     try {
       const params = new URLSearchParams();
       if (search) params.append("search", search);
@@ -82,7 +79,11 @@ export function PersonsList() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search]);
+
+  useEffect(() => {
+    fetchPersons();
+  }, [fetchPersons]);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
