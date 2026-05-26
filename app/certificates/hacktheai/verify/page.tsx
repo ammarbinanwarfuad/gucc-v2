@@ -1,7 +1,10 @@
+import Link from 'next/link'
 import { findParticipantByCredentials } from '@/lib/certificates/hacktheai'
 import { CertificateVerifyClient } from './certificate-verify-client'
 import { dbConnect } from '@/lib/db/mongoose'
 import { Certificate } from '@/models/Certificate'
+
+export const dynamic = 'force-dynamic'
 
 interface VerifyPageProps {
   searchParams: Promise<{ team?: string; email?: string }>
@@ -23,12 +26,12 @@ export default async function CertificateVerifyPage({ searchParams }: VerifyPage
           <p className="text-gray-600 mb-6">
             Missing verification credentials. Both team name and email are required.
           </p>
-          <a
+          <Link
             href="/certificates/hacktheai"
             className="inline-block px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-md transition-colors"
           >
             Go Back to Verification
-          </a>
+          </Link>
         </div>
       </div>
     )
@@ -47,12 +50,12 @@ export default async function CertificateVerifyPage({ searchParams }: VerifyPage
           <p className="text-gray-600 mb-6">
             Participant not found. Please verify your credentials.
           </p>
-          <a
+          <Link
             href="/certificates/hacktheai"
             className="inline-block px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-md transition-colors"
           >
             Go Back to Verification
-          </a>
+          </Link>
         </div>
       </div>
     )

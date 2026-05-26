@@ -6,6 +6,23 @@ import { Executive } from "@/models/Executive";
 import { OrganizationConfig } from "@/models/OrganizationConfig";
 import { Position } from "@/models/Position";
 
+type GroupedData = {
+  year: string;
+  organizationType: string | undefined;
+  config?: unknown;
+  positions: unknown[];
+  divisions?: Record<
+    string,
+    {
+      label: string;
+      facultyMembers: unknown[];
+      studentExecutives: unknown[];
+    }
+  >;
+  facultyMembers?: unknown[];
+  studentExecutives?: unknown[];
+};
+
 // GET /api/admin/executives/[year] - Get executives for a specific year
 export async function GET(
   request: NextRequest,
@@ -36,21 +53,22 @@ export async function GET(
       .sort({ displayOrder: 1 });
 
     // Group positions by division and type
-    const groupedData: any = {
+    const groupedData: GroupedData = {
       year,
       organizationType: executive.organizationType,
       config: config?.toObject(),
-      positions: positions
+      positions: positions.map((position) => position.toObject())
     };
 
     // If has divisions, group by division
     if (config && config.divisions.length > 0) {
-      groupedData.divisions = {};
+      const divisions: NonNullable<GroupedData["divisions"]> = {};
+      groupedData.divisions = divisions;
 
       config.divisions.forEach(div => {
         const divPositions = positions.filter(p => p.divisionKey === div.key);
 
-        groupedData.divisions[div.key] = {
+        divisions[div.key] = {
           label: div.label,
           facultyMembers: divPositions
             .filter(p => (p.personId as { type?: string }).type === "faculty")

@@ -16,7 +16,7 @@ async function seed() {
   const contestsData = await import("../data/contests.json").then(m => m.default);
   try {
     console.log("🌱 Starting database seed...");
-    
+
     await dbConnect();
     console.log("✅ Connected to MongoDB");
 
@@ -30,10 +30,13 @@ async function seed() {
 
     // Seed Events
     console.log("📅 Seeding events...");
-    const eventPromises = (eventsData as Array<{ slug?: string; name: string; title?: string; description?: string; date: string; location?: string; banner?: string; image?: string; links?: string[] }>).map((event, index: number) => {
+    const eventPromises = (eventsData as Array<{ slug?: string; name: string; title?: string; description?: string; date: string; location?: string; banner?: string; image?: string; links?: Array<string | { label: string; url: string }> }>).map((event, index: number) => {
       const baseSlug = (event.slug || event.name).toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "");
       const uniqueSlug = `${baseSlug}-${index + 1}`;
-      
+      const normalizedLinks = (event.links || []).map((link) =>
+        typeof link === "string" ? { label: link, url: link } : link
+      );
+
       return Event.create({
         title: event.name || event.title,
         slug: uniqueSlug,
@@ -41,7 +44,7 @@ async function seed() {
         date: new Date(event.date),
         location: event.location || "TBA",
         bannerUrl: event.banner || event.image || "",
-        links: event.links || [],
+        links: normalizedLinks,
       });
     });
     await Promise.all(eventPromises);
@@ -49,16 +52,22 @@ async function seed() {
 
     // Seed Contests
     console.log("🏆 Seeding contests...");
-    const contests = (contestsData as { contests?: unknown[] }).contests || [];
-    const contestPromises = (contests as Array<{ id?: string; title: string; timestamp: string; type: string; teams?: unknown[]; contestLink?: string; problemsetLink?: string; standingsLink?: string; editorialLink?: string; practiceLink?: string; }>).map((contest, index: number) => {
+    const contests = (contestsData as { contests?: Array<{ id?: string | number; title: string; timestamp: string; type: string; teams?: Array<{ name: string; members: string[]; rank?: number | null; achievement?: string }>; contestLink?: string; problemsetLink?: string; standingsLink?: string; editorialLink?: string; practiceLink?: string; }> }).contests || [];
+    const contestPromises = contests.map((contest, index: number) => {
       const uniqueSlug = `contest-${contest.id || index + 1}-${Date.now() + index}`;
-      
+      const normalizedTeams = (contest.teams || []).map((team) => ({
+        name: team.name,
+        members: team.members || [],
+        rank: typeof team.rank === "number" ? team.rank : undefined,
+        achievement: team.achievement || undefined,
+      }));
+
       return Contest.create({
         title: contest.title,
         slug: uniqueSlug,
         timestamp: new Date(contest.timestamp),
         type: contest.type,
-        teams: contest.teams || [],
+        teams: normalizedTeams,
         links: {
           contest: contest.contestLink,
           problemset: contest.problemsetLink,

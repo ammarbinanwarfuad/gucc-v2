@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Github, Linkedin, Mail } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 interface ContributorProps {
   name: string
@@ -67,7 +67,7 @@ function shuffleArray<T>(array: T[]): T[] {
   const newArray = [...array]
   for (let i = newArray.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
-    ;[newArray[i], newArray[j]] = [newArray[j], newArray[i]]
+      ;[newArray[i], newArray[j]] = [newArray[j], newArray[i]]
   }
   return newArray
 }
@@ -94,12 +94,7 @@ export default function ContributorSection() {
   ]
 
   // Use state to store the shuffled contributors
-  const [contributors, setContributors] = useState<ContributorProps[]>([])
-
-  // Shuffle the contributors on component mount
-  useEffect(() => {
-    setContributors(shuffleArray(contributorsData))
-  }, [])
+  const [contributors] = useState<ContributorProps[]>(() => shuffleArray(contributorsData))
 
   return (
     <Card className="white-card h-fit !gap-3 !py-4" style={{ backgroundColor: "#EAF6EE" }}>

@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+export const dynamic = "force-dynamic";
+
 // Pick an icon for a position title
 function getPositionIcon(position: string) {
   const p = position.toLowerCase();
@@ -31,14 +33,6 @@ function getPositionIcon(position: string) {
   if (p.includes("executive") || p.includes("coordinator")) return Star;
   if (p.includes("member")) return Users;
   return Shield;
-}
-
-export async function generateStaticParams() {
-  await dbConnect();
-  const persons = await Person.find({ studentId: { $exists: true, $ne: null } })
-    .select("studentId")
-    .lean();
-  return persons.map((p) => ({ studentId: p.studentId }));
 }
 
 export default async function ExecutiveProfilePage({

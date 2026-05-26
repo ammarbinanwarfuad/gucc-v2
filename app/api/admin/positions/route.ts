@@ -9,7 +9,7 @@ import { Person } from "@/models/Person";
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session || !["superadmin", "moderator"].includes(session.user.role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
 
     // Build query
     const query: Record<string, unknown> = {};
-    
+
     if (year) query.year = year;
     if (divisionKey) query.divisionKey = divisionKey;
     if (personId) query.personId = personId;
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session || !["superadmin", "moderator"].includes(session.user.role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     await dbConnect();
 
     const body = await request.json();
-    
+
     // Validate required fields
     if (!body.personId || !body.year || !body.position) {
       return NextResponse.json(
@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const positionDoc = await Position.create(body);
+    const positionDoc = (await Position.create(body)) as unknown as { _id: unknown };
     const populatedPosition = await Position.findById(positionDoc._id).populate("personId");
 
     return NextResponse.json(populatedPosition, { status: 201 });

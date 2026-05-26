@@ -38,8 +38,8 @@ export default function CombinationsDialog({
   // Use media query to detect mobile screens
   const isMobile = useMediaQuery("(max-width: 640px)")
 
-  // Set initial state based on screen size - expanded for desktop, collapsed for mobile
-  const [coursesExpanded, setCoursesExpanded] = useState(!isMobile)
+  // Keep a separate toggle for mobile; desktop stays expanded.
+  const [mobileExpanded, setMobileExpanded] = useState(false)
 
   // Reset to first combination when dialog opens
   useEffect(() => {
@@ -47,11 +47,6 @@ export default function CombinationsDialog({
       onIndexChange(0)
     }
   }, [open, onIndexChange])
-
-  // Update coursesExpanded state when screen size changes
-  useEffect(() => {
-    setCoursesExpanded(!isMobile)
-  }, [isMobile])
 
   // Add keyboard navigation for combinations in the dialog
   useEffect(() => {
@@ -78,6 +73,8 @@ export default function CombinationsDialog({
     return null
   }
 
+  const coursesExpanded = isMobile ? mobileExpanded : true
+
   const selectedCoursesMap = new Map(
     currentCombination.map((section) => {
       const course = courses.find((c) => c.formalCode === section.courseCode)
@@ -88,7 +85,7 @@ export default function CombinationsDialog({
 
   // Toggle the courses section expansion
   const toggleCoursesExpanded = () => {
-    setCoursesExpanded(!coursesExpanded)
+    setMobileExpanded((current) => !current)
   }
 
   return (

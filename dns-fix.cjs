@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Injected via --require before Next.js starts.
 // System DNS (127.0.0.1) cannot resolve MongoDB Atlas SRV records.
 // Force Node.js to use public DNS servers globally for all lookups.

@@ -6,16 +6,26 @@ import { FilterIcon, SearchIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { EventCard } from "./components";
 
+interface EventItem {
+  name: string;
+  date: string;
+  time?: string;
+  guest?: string;
+  slug?: string;
+  banner?: string;
+  sl?: string;
+}
+
 export default function EventsPage() {
-  const [events, setEvents] = useState<Array<Record<string, unknown>>>([]);
-  
+  const [events, setEvents] = useState<EventItem[]>([]);
+
   useEffect(() => {
     async function fetchEvents() {
       try {
         const res = await fetch('/api/events');
         if (res.ok) {
           const data = await res.json();
-          setEvents(data);
+          setEvents(data as EventItem[]);
         }
       } catch (error) {
         console.error('Error fetching events:', error);
@@ -35,8 +45,8 @@ export default function EventsPage() {
     const eventDate = new Date(event.date);
     const today = new Date();
     today.setHours(0, 0, 0, 0);   //Normalize to start of day.
-    
-    if(dateFilter === "upcoming") return matchesSearch && eventDate >= today;
+
+    if (dateFilter === "upcoming") return matchesSearch && eventDate >= today;
     return matchesSearch && eventDate < today;
   }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -44,33 +54,33 @@ export default function EventsPage() {
     <div className="container mt-8 mb-12">
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="relative flex-1">
-           <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
-           <Input placeholder="Search events..." className="pl-9" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}/>
+          <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input placeholder="Search events..." className="pl-9" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
         </div>
         <div className="flex gap-2">
-            <Button variant={dateFilter === "all" ? "default" : "outline"} onClick={() => setDateFilter("all")}>
-              <FilterIcon className="mr-2 h-4 w-4" /> All
-            </Button>
-            <Button variant={dateFilter === "upcoming" ? "default" : "outline"} onClick={() => setDateFilter("upcoming")}>
-             Upcoming
-            </Button>
-            <Button variant={dateFilter === "past" ? "default" : "outline"} onClick={() => setDateFilter("past")}>
-             Past
-            </Button>
+          <Button variant={dateFilter === "all" ? "default" : "outline"} onClick={() => setDateFilter("all")}>
+            <FilterIcon className="mr-2 h-4 w-4" /> All
+          </Button>
+          <Button variant={dateFilter === "upcoming" ? "default" : "outline"} onClick={() => setDateFilter("upcoming")}>
+            Upcoming
+          </Button>
+          <Button variant={dateFilter === "past" ? "default" : "outline"} onClick={() => setDateFilter("past")}>
+            Past
+          </Button>
         </div>
       </div>
-       {/* Event Grid */}
-       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredEvents.map((event, index) =>
-          (
-            <EventCard key={index} event={event} index={index} />
-          ))}
-       </div>
-       {/* Empty state */}
+      {/* Event Grid */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {filteredEvents.map((event, index) =>
+        (
+          <EventCard key={index} event={event as unknown as Parameters<typeof EventCard>[0]["event"]} index={index} />
+        ))}
+      </div>
+      {/* Empty state */}
       {filteredEvents.length === 0 && (
         <div className="flex flex-col items-center justify-center py-12">
           <SearchIcon className="h-12 w-12 text-muted-foreground mb-4" />
-        <p className="text-lg text-muted-foreground">No events found</p>
+          <p className="text-lg text-muted-foreground">No events found</p>
         </div>
       )}
     </div>

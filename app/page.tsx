@@ -17,17 +17,18 @@ import { dbConnect } from "@/lib/db/mongoose";
 import { Event } from "@/models/Event";
 import { Message } from "@/models/Message";
 
+export const dynamic = "force-dynamic";
 export const revalidate = 3600; // Revalidate every hour
 
 export default async function Home() {
   await dbConnect();
-  
+
   // Fetch events and messages from MongoDB
   const [allEvents, messages] = await Promise.all([
     Event.find({}).sort({ date: -1 }).lean(),
     Message.find({ isActive: true }).sort({ priority: -1, createdAt: -1 }).limit(6).lean(),
   ]);
-  
+
   // Convert MongoDB events to match the format expected by EventCard component
   const eventsData = allEvents.map((event, index) => ({
     sl: index + 1,
@@ -228,7 +229,7 @@ export default async function Home() {
                     .join('')
                     .toUpperCase()
                     .slice(0, 2);
-                  
+
                   return (
                     <Card key={message._id.toString()} className="hover:shadow-lg transition-shadow duration-300 border-primary/10 w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] max-w-md">
                       <CardContent className="pt-8 pb-6 px-6">
@@ -277,7 +278,7 @@ export default async function Home() {
                     .join('')
                     .toUpperCase()
                     .slice(0, 2);
-                  
+
                   return (
                     <Card key={message._id.toString()} className="hover:shadow-lg transition-shadow duration-300 border-primary/10 w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] max-w-md">
                       <CardContent className="pt-8 pb-6 px-6">

@@ -13,10 +13,30 @@ import { useState, useEffect } from "react";
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
 
+interface EventDetails {
+  category?: string;
+  name?: string;
+  title?: string;
+  organizer?: string;
+  bannerUrl?: string;
+  description?: string;
+  chiefGuest?: string;
+  otherGuestsStructured?: Array<{ designation: string; name: string }>;
+  date?: string;
+  time?: string;
+  location?: string;
+  ticketInfo?: string;
+  participantsPresent?: number;
+  participantsTotal?: number;
+  participants?: number;
+  link?: string;
+  ticket_info?: unknown;
+}
+
 export default function EventDetailsPage() {
   const { slug } = useParams();
   const router = useRouter();
-  const [event, setEvent] = useState<Record<string, unknown> | null>(null);
+  const [event, setEvent] = useState<EventDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -25,7 +45,7 @@ export default function EventDetailsPage() {
         console.log("Fetching event with slug:", slug);
         const res = await fetch(`/api/events/${slug}`);
         console.log("Response status:", res.status);
-        
+
         if (res.ok) {
           const data = await res.json();
           console.log("Event data received:", data);
@@ -41,7 +61,7 @@ export default function EventDetailsPage() {
         setIsLoading(false);
       }
     }
-    
+
     if (slug) {
       fetchEvent();
     }
@@ -62,7 +82,7 @@ export default function EventDetailsPage() {
   // Get guest information
   const chiefGuest = event.chiefGuest || "";
   const otherGuests = event.otherGuestsStructured || [];
-  
+
   console.log("Chief Guest:", chiefGuest);
   console.log("Other Guests:", otherGuests);
 
@@ -100,7 +120,7 @@ export default function EventDetailsPage() {
             {event.bannerUrl ? (
               <Image
                 src={event.bannerUrl}
-                alt={event.name || event.title}
+                alt={event.name || event.title || "Event banner"}
                 fill
                 className="w-full h-full object-cover"
                 priority
@@ -151,7 +171,7 @@ export default function EventDetailsPage() {
                     <p className="text-card-foreground font-medium">{chiefGuest}</p>
                   </div>
                 ) : null}
-                
+
                 {/* Other Guests Section */}
                 {otherGuests && otherGuests.length > 0 ? (
                   <div className="bg-gray-50 dark:bg-gray-900/30 rounded-lg p-5 border border-gray-200 dark:border-gray-800">
@@ -172,7 +192,7 @@ export default function EventDetailsPage() {
                     </div>
                   </div>
                 ) : null}
-                
+
                 {!chiefGuest && (!otherGuests || otherGuests.length === 0) && (
                   <p className="text-sm text-muted-foreground italic">
                     No guest information available for this event.
@@ -197,21 +217,21 @@ export default function EventDetailsPage() {
                 <Location />
                 <span className="text-lg text-muted-foreground">{event.location}</span>
               </div>
-              
+
               {/* Ticket Price */}
               {event.ticketInfo && (
                 <div className="flex items-center">
-                  <svg 
-                    className="h-5 w-5 mr-3 text-muted-foreground flex-shrink-0" 
-                    fill="none" 
-                    stroke="currentColor" 
+                  <svg
+                    className="h-5 w-5 mr-3 text-muted-foreground flex-shrink-0"
+                    fill="none"
+                    stroke="currentColor"
                     viewBox="0 0 24 24"
                   >
-                    <path 
-                      strokeLinecap="round" 
-                      strokeLinejoin="round" 
-                      strokeWidth={2} 
-                      d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" 
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"
                     />
                   </svg>
                   <span className="text-lg text-muted-foreground">{event.ticketInfo}</span>
@@ -227,10 +247,10 @@ export default function EventDetailsPage() {
                   <div className="flex-1 bg-muted rounded-full h-2">
                     <div
                       className="bg-primary h-2 rounded-full transition-all duration-300"
-                      style={{ 
-                        width: `${event.participantsPresent && event.participantsTotal 
-                          ? (event.participantsPresent / event.participantsTotal) * 100 
-                          : 80}%` 
+                      style={{
+                        width: `${event.participantsPresent && event.participantsTotal
+                          ? (event.participantsPresent / event.participantsTotal) * 100
+                          : 80}%`
                       }}
                     />
                   </div>
@@ -257,8 +277,9 @@ export default function EventDetailsPage() {
 
         {/* Join Event Section */}
         <div className="mt-12 flex justify-center">
-          {event.ticket_info ||
-            (new Date(event.date) > new Date() && <JoinEvent event={event} />)}
+          {!event.ticket_info && new Date(event.date || "") > new Date() && (
+            <JoinEvent event={event} />
+          )}
         </div>
       </div>
     </div>

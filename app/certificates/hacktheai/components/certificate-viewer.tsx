@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { CertificateTemplate } from './certificate-template'
 import { DownloadButtons } from './download-buttons'
-import { Participant, TeamMember } from '@/lib/certificates/hacktheai'
+import { Participant } from '@/lib/certificates/hacktheai'
 
 interface CertificateViewerProps {
   participant: Participant
@@ -23,19 +23,14 @@ export function CertificateViewer({ participant, verifiedEmail, certificateText 
   }, [participant.members, verifiedEmail])
 
   // Use useMemo to derive selectedMember instead of useState + useEffect
-  const initialMember = useMemo(() => 
+  const initialMember = useMemo(() =>
     participant.members[defaultMemberIndex],
     [participant.members, defaultMemberIndex]
   )
 
-  const [selectedMember, setSelectedMember] = useState<TeamMember>(initialMember)
-
-  const [verifyUrl, setVerifyUrl] = useState('')
-  useEffect(() => {
-    setVerifyUrl(
-      `${window.location.origin}/certificates/hacktheai/verify?team=${encodeURIComponent(participant.teamName)}&email=${encodeURIComponent(selectedMember.email)}`
-    )
-  }, [participant.teamName, selectedMember.email])
+  const [selectedMemberIndex, setSelectedMemberIndex] = useState(participant.members.indexOf(initialMember))
+  const selectedMember = participant.members[selectedMemberIndex] || participant.members[0]
+  const verifyUrl = `${window.location.origin}/certificates/hacktheai/verify?team=${encodeURIComponent(participant.teamName)}&email=${encodeURIComponent(selectedMember.email)}`
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -49,9 +44,9 @@ export function CertificateViewer({ participant, verifiedEmail, certificateText 
           </label>
           <select
             id="member-select"
-            value={participant.members.indexOf(selectedMember)}
+            value={selectedMemberIndex}
             onChange={(e) =>
-              setSelectedMember(participant.members[parseInt(e.target.value)])
+              setSelectedMemberIndex(parseInt(e.target.value, 10))
             }
             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white text-gray-900 text-sm sm:text-base"
             style={{ color: '#111827' }}

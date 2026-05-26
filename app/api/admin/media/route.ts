@@ -31,7 +31,18 @@ export async function POST(request: Request) {
     }
 
     const formData = await request.formData();
-    const { url, name } = Object.fromEntries(formData);
+    const urlEntry = formData.get("url");
+    const nameEntry = formData.get("name");
+
+    if (typeof urlEntry !== "string") {
+      return NextResponse.json(
+        { error: "Invalid media URL" },
+        { status: 400 }
+      );
+    }
+
+    const url = urlEntry;
+    const name = typeof nameEntry === "string" ? nameEntry : "";
 
     await dbConnect();
 

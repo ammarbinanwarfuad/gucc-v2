@@ -9,6 +9,8 @@ import { Calendar, Trophy, BookOpen, Users, MessageSquare } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminDashboard() {
   await dbConnect();
 

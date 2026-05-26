@@ -5,13 +5,14 @@ import { Star } from "lucide-react";
 import { dbConnect } from "@/lib/db/mongoose";
 import { Collaboration } from "@/models/Collaboration";
 
+export const dynamic = "force-dynamic";
 export const revalidate = 3600; // Revalidate every hour
 
 export default async function CollaborationsPage() {
   await dbConnect();
-  
+
   const collaborations = await Collaboration.find({}).sort({ createdAt: -1 }).lean();
-  
+
   const allCollaborations = collaborations.map((collab) => ({
     name: collab.name,
     image: collab.imageUrl,

@@ -9,6 +9,8 @@ import {
   ExecutiveProfile
 } from "./components";
 
+export const dynamic = "force-dynamic";
+
 // Type definitions
 interface PersonData {
   _id?: unknown;
@@ -18,7 +20,8 @@ interface PersonData {
   contact?: string;
   email?: string;
   photoUrl?: string;
-  avatarPosition?: string;
+  avatarUrl?: string;
+  avatarPosition?: { x: number; y: number };
   avatarScale?: number;
   studentId?: string;
   linkedin?: string;
@@ -34,7 +37,7 @@ interface ExecutiveData {
   contact?: string;
   mail?: string;
   avatarUrl?: string;
-  avatarPosition?: string;
+  avatarPosition?: { x: number; y: number };
   avatarScale?: number;
   displayOrder?: number;
   studentId?: string;
@@ -46,49 +49,20 @@ interface ExecutiveData {
 
 interface YearData {
   year: string;
-  facultyMembers?: ExecutiveData[];
-  studentExecutives?: ExecutiveData[];
+  facultyMembers: ExecutiveData[];
+  studentExecutives: ExecutiveData[];
   campuses?: Record<string, {
+    label?: string;
     facultyMembers: ExecutiveData[];
     studentExecutives: ExecutiveData[];
   }>;
   wings?: Record<string, {
+    label?: string;
     year: string;
     facultyMembers: ExecutiveData[];
     studentExecutives: ExecutiveData[];
   }>;
-}
-
-// Generate static params for all available years and student IDs
-export async function generateStaticParams() {
-  await dbConnect();
-
-  // Ensure Person model is registered
-  Person;
-
-  const executives = await Executive.find({}).select("year").lean();
-
-  const params = executives.map((exec) => ({
-    year: exec.year,
-  }));
-
-  // Also add student IDs as static params
-  const studentIds: Set<string> = new Set();
-
-  const positions = await Position.find({}).populate("personId").lean();
-
-  for (const position of positions) {
-    const person = position.personId as unknown as PersonData;
-    if (person && person.studentId && person.studentId.length === 9) {
-      studentIds.add(person.studentId);
-    }
-  }
-
-  const studentIdParams = Array.from(studentIds).map((studentId: string) => ({
-    year: studentId,
-  }));
-
-  return [...params, ...studentIdParams];
+  [key: string]: unknown;
 }
 
 // Helper function to check if a parameter is a 9-digit student ID
@@ -243,6 +217,8 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
   // Transform data to match gucc structure
   const yearData: YearData = {
     year: executive.year,
+    facultyMembers: [],
+    studentExecutives: [],
   };
 
   if (executive.organizationType === "simple") {
@@ -407,7 +383,7 @@ export default async function ExecutivesYearPage({ params }: { params: Promise<{
   return (
     <div className="container py-4 md:py-8">
       {/* All executive and campus UI is client-side for interactivity */}
-      <CampusTabs year={year} yearData={yearData as { facultyMembers: unknown[]; studentExecutives: unknown[];[key: string]: unknown }} />
+      <CampusTabs year={year} yearData={yearData} />
     </div>
   );
 }

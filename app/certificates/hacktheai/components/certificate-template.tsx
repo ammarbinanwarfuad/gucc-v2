@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useEffect, memo } from 'react'
+import { useRef, useState, memo } from 'react'
 import { CertificateQR } from '@/components/certificate-qr'
 
 interface CertificateProps {
@@ -20,13 +20,6 @@ export const CertificateTemplate = memo(function CertificateTemplate(props: Cert
   const imgRef = useRef<HTMLImageElement>(null)
   const [svgLoaded, setSvgLoaded] = useState(false)
 
-  // Handle cached images that fire onLoad before React attaches the handler
-  useEffect(() => {
-    if (imgRef.current?.complete) {
-      setSvgLoaded(true)
-    }
-  }, [])
-
   const genderText =
     props.gender === 'his' ? 'his' : props.gender === 'her' ? 'her' : 'their'
 
@@ -34,13 +27,13 @@ export const CertificateTemplate = memo(function CertificateTemplate(props: Cert
   function renderCertBody(): React.ReactNode {
     if (!props.certificateText) return null
     const vars: Record<string, { value: string; bold: boolean }> = {
-      '[NAME]':       { value: props.name, bold: true },
-      '[TEAM]':       { value: props.teamName, bold: true },
+      '[NAME]': { value: props.name, bold: true },
+      '[TEAM]': { value: props.teamName, bold: true },
       '[UNIVERSITY]': { value: props.university, bold: true },
-      '[GENDER]':     { value: genderText, bold: true },
-      '[EVENT]':      { value: props.eventName ?? 'HackTheAI', bold: false },
-      '[DATE]':       { value: props.eventDate ?? '22/23/24 September, 2025', bold: false },
-      '[ORG]':        { value: props.organization ?? 'Green University Computer Club (GUCC)', bold: false },
+      '[GENDER]': { value: genderText, bold: true },
+      '[EVENT]': { value: props.eventName ?? 'HackTheAI', bold: false },
+      '[DATE]': { value: props.eventDate ?? '22/23/24 September, 2025', bold: false },
+      '[ORG]': { value: props.organization ?? 'Green University Computer Club (GUCC)', bold: false },
     }
     const pattern = new RegExp(Object.keys(vars).map(k => k.replace(/[[\]]/g, '\\$&')).join('|'), 'gi')
     const parts: React.ReactNode[] = []

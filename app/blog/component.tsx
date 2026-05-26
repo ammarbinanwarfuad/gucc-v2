@@ -1,11 +1,15 @@
 "use client";
 
 import { PostEdge } from "./types";
-import { unstable_ViewTransition as ViewTransition } from "react";
 import Link from "next/link";
 import ReadingProgress from "@/components/reading-progress";
+import type { ReactNode } from "react";
 
 import { Post } from "./types";
+
+function ViewTransition({ children }: { children: ReactNode; name?: string }) {
+  return <>{children}</>;
+}
 
 interface PostContentProps {
   post: Post;

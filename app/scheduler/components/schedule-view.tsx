@@ -122,6 +122,8 @@ const getCoursesForSlot = (
   return result
 }
 
+type SlotCourse = ReturnType<typeof getCoursesForSlot>[number]
+
 // Increase the minimum heights for course blocks to make them more visible in exports
 const COURSE_BLOCK_SIZE_MAP: Record<string, string> = {
   "1": "course-block-1",
@@ -177,7 +179,7 @@ export default function ScheduleView({ selectedCourses, courses }: ScheduleViewP
   }
 
   const computeCoursesByDayAndSlot = (days: string[], timeSlots: string[]) => {
-    const coursesByDayAndSlot = new Map<string, Array<any>>()
+    const coursesByDayAndSlot = new Map<string, SlotCourse[]>()
 
     days.forEach((day) => {
       timeSlots.forEach((timeSlot) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { CertificateTemplate, TextField, TextLayout } from "./certificate-template";
 import { DownloadButtons } from "./download-buttons";
 
@@ -27,7 +27,7 @@ interface CertificateViewerProps {
     eventSlug: string;
     certificateText?: string;
     textFields?: TextField[];
-    textLayout?: TextLayout;
+    textLayout?: Partial<TextLayout>;
 }
 
 export function CertificateViewer({
@@ -51,20 +51,9 @@ export function CertificateViewer({
         return index >= 0 ? index : 0;
     }, [participant.members, verifiedEmail]);
 
-    const [selectedMember, setSelectedMember] = useState<Member>(
-        participant.members[defaultMemberIndex]
-    );
-
-    useEffect(() => {
-        setSelectedMember(participant.members[defaultMemberIndex]);
-    }, [participant.members, defaultMemberIndex]);
-
-    const [verifyUrl, setVerifyUrl] = useState('');
-    useEffect(() => {
-        setVerifyUrl(
-            `${window.location.origin}/certificates/${eventSlug}/verify?id=${participant._id}&email=${encodeURIComponent(selectedMember.email)}`
-        );
-    }, [eventSlug, participant._id, selectedMember.email]);
+    const [selectedMemberIndex, setSelectedMemberIndex] = useState(defaultMemberIndex);
+    const selectedMember = participant.members[selectedMemberIndex] || participant.members[0];
+    const verifyUrl = `${window.location.origin}/certificates/${eventSlug}/verify?id=${participant._id}&email=${encodeURIComponent(selectedMember.email)}`;
 
     return (
         <div className="space-y-4 sm:space-y-6">
@@ -78,9 +67,9 @@ export function CertificateViewer({
                     </label>
                     <select
                         id="member-select"
-                        value={participant.members.indexOf(selectedMember)}
+                        value={selectedMemberIndex}
                         onChange={(e) =>
-                            setSelectedMember(participant.members[parseInt(e.target.value)])
+                            setSelectedMemberIndex(parseInt(e.target.value, 10))
                         }
                         className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm sm:text-base"
                     >
@@ -106,7 +95,7 @@ export function CertificateViewer({
                         organization={organization}
                         certificateText={certificateText}
                         textFields={textFields}
-                        layout={textLayout}
+                        layout={textLayout as TextLayout | undefined}
                         verifyUrl={verifyUrl}
                     />
                 </div>

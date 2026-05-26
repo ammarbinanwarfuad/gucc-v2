@@ -97,17 +97,14 @@ function applyCertText(template: string, vars: Record<string, string>): React.Re
     return <>{parts}</>;
 }
 
-export const CertificateTemplate = memo(function CertificateTemplate(
-    props: CertificateTemplateProps
-) {
+function CertificateTemplateInner(props: CertificateTemplateProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [svgContent, setSvgContent] = useState<string | null>(null);
     const [svgLoaded, setSvgLoaded] = useState(false);
 
     useEffect(() => {
         if (!props.templateUrl) return;
-        setSvgContent(null);
-        setSvgLoaded(false);
+
         fetch(props.templateUrl)
             .then((r) => r.text())
             .then((text) => {
@@ -141,14 +138,15 @@ export const CertificateTemplate = memo(function CertificateTemplate(
             className="relative w-full max-w-5xl mx-auto bg-white"
             style={{ aspectRatio: "1123 / 794", minHeight: "400px", containerType: "inline-size" }}
         >
-            {/* SVG Background */}
             {svgContent ? (
                 <div
                     className="w-full h-full absolute inset-0"
                     style={{ lineHeight: 0 }}
                     dangerouslySetInnerHTML={{
-                        __html: svgContent
-                            .replace(/<svg/, '<svg preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;position:absolute;inset:0"')
+                        __html: svgContent.replace(
+                            /<svg/,
+                            '<svg preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;position:absolute;inset:0"'
+                        ),
                     }}
                 />
             ) : (
@@ -202,7 +200,11 @@ export const CertificateTemplate = memo(function CertificateTemplate(
                     >
                         <span
                             className="text-[#313131] break-words"
-                            style={{ fontFamily: 'Georgia, Cambria, "Times New Roman", Times, serif', lineHeight: "1.5", fontSize: `${lay.bodyFontSize}cqw` }}
+                            style={{
+                                fontFamily: 'Georgia, Cambria, "Times New Roman", Times, serif',
+                                lineHeight: "1.5",
+                                fontSize: `${lay.bodyFontSize}cqw`,
+                            }}
                         >
                             {applyCertText(props.certificateText, vars)}
                         </span>
@@ -210,7 +212,6 @@ export const CertificateTemplate = memo(function CertificateTemplate(
                 </>
             )}
 
-            {/* Dynamic text fields from database (used when certificateText is not set) */}
             {svgLoaded && !props.certificateText && props.textFields && props.textFields.map((field, idx) => {
                 const text = resolveTemplate(field.template, vars);
                 if (!text) return null;
@@ -226,26 +227,36 @@ export const CertificateTemplate = memo(function CertificateTemplate(
                             textAlign: field.textAlign as React.CSSProperties["textAlign"],
                             pointerEvents: "none",
                             fontSize: `${field.fontSize}cqw`,
-                            fontFamily: field.fontFamily === 'serif' ? 'Georgia, Cambria, "Times New Roman", Times, serif' : field.fontFamily,
+                            fontFamily:
+                                field.fontFamily === "serif"
+                                    ? 'Georgia, Cambria, "Times New Roman", Times, serif'
+                                    : field.fontFamily,
                             fontWeight: field.fontWeight,
                             fontStyle: field.fontStyle,
                             color: field.color,
                             lineHeight: "1.4",
-                            wordBreak: "break-words",
+                            wordBreak: "break-word",
                         }}
                     >
                         {text}
                     </div>
                 );
             })}
+
             {svgLoaded && props.verifyUrl && (
                 <div
                     className="absolute"
-                    style={{ bottom: `${lay.qrBottom}%`, right: `${lay.qrRight}%`, width: `${lay.qrSize}%`, aspectRatio: '1 / 1' }}
+                    style={{ bottom: `${lay.qrBottom}%`, right: `${lay.qrRight}%`, width: `${lay.qrSize}%`, aspectRatio: "1 / 1" }}
                 >
                     <CertificateQR url={props.verifyUrl} />
                 </div>
             )}
         </div>
     );
+}
+
+export const CertificateTemplate = memo(function CertificateTemplate(
+    props: CertificateTemplateProps
+) {
+    return <CertificateTemplateInner key={props.templateUrl || "certificate-template"} {...props} />;
 });

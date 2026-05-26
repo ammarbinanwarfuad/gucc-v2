@@ -3,15 +3,19 @@
 import { useState, useEffect } from "react"
 
 export function useMediaQuery(query: string): boolean {
-  // Start with a default value to avoid hydration mismatch
-  const [matches, setMatches] = useState(false)
+  // Start with a client-derived value when available.
+  const [matches, setMatches] = useState(() => {
+    if (typeof window === "undefined") {
+      return false
+    }
+
+    return window.matchMedia(query).matches
+  })
 
   useEffect(() => {
     // Check if window is defined (client-side)
     if (typeof window !== "undefined") {
-      // Set initial value based on current window size
       const media = window.matchMedia(query)
-      setMatches(media.matches)
 
       // Define listener function
       const listener = (event: MediaQueryListEvent) => {
@@ -28,7 +32,7 @@ export function useMediaQuery(query: string): boolean {
     }
 
     // Default to false on server-side
-    return () => {}
+    return () => { }
   }, [query])
 
   return matches

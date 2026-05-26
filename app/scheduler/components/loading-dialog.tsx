@@ -8,33 +8,23 @@ interface LoadingDialogProps {
   message?: string
 }
 
-export default function LoadingDialog({ open, message = "Generating combinations..." }: LoadingDialogProps) {
-  const [elapsedTime, setElapsedTime] = useState(0)
+function LoadingDialogContent({ open, message }: LoadingDialogProps) {
+  const [now, setNow] = useState(() => Date.now())
+  const [startTime] = useState(() => Date.now())
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
-  const startTimeRef = useRef<number>(0)
 
-  // Set up the timer when the dialog opens
   useEffect(() => {
-    // Clear any existing interval
     if (intervalRef.current) {
       clearInterval(intervalRef.current)
       intervalRef.current = null
     }
 
     if (open) {
-      // Reset timer state
-      setElapsedTime(0)
-      startTimeRef.current = Date.now()
-
-      // Create a new interval that updates every 1000ms (1 second)
       intervalRef.current = setInterval(() => {
-        const currentTime = Date.now()
-        const elapsedSeconds = Math.floor((currentTime - startTimeRef.current) / 1000)
-        setElapsedTime(elapsedSeconds)
+        setNow(Date.now())
       }, 1000)
     }
 
-    // Cleanup function to clear the interval when component unmounts or dialog closes
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current)
@@ -50,8 +40,12 @@ export default function LoadingDialog({ open, message = "Generating combinations
     return `${mins}:${secs.toString().padStart(2, "0")}`
   }
 
+  const elapsedTime = open
+    ? Math.max(0, Math.floor((now - startTime) / 1000))
+    : 0
+
   return (
-    <Dialog open={open} onOpenChange={() => {}}>
+    <Dialog open={open} onOpenChange={() => { }}>
       <DialogContent className="sm:max-w-[425px] text-center">
         <DialogHeader>
           <DialogTitle className="sr-only">Generating combinations</DialogTitle>
@@ -71,4 +65,8 @@ export default function LoadingDialog({ open, message = "Generating combinations
       </DialogContent>
     </Dialog>
   )
+}
+
+export default function LoadingDialog(props: LoadingDialogProps) {
+  return <LoadingDialogContent key={props.open ? "open" : "closed"} {...props} />
 }
