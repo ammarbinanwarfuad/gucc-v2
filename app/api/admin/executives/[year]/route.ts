@@ -13,7 +13,7 @@ export async function GET(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session || !["superadmin", "moderator"].includes(session.user.role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -36,7 +36,7 @@ export async function GET(
       .sort({ displayOrder: 1 });
 
     // Group positions by division and type
-    const groupedData: Record<string, unknown> = {
+    const groupedData: any = {
       year,
       organizationType: executive.organizationType,
       config: config?.toObject(),
@@ -46,10 +46,10 @@ export async function GET(
     // If has divisions, group by division
     if (config && config.divisions.length > 0) {
       groupedData.divisions = {};
-      
+
       config.divisions.forEach(div => {
         const divPositions = positions.filter(p => p.divisionKey === div.key);
-        
+
         groupedData.divisions[div.key] = {
           label: div.label,
           facultyMembers: divPositions
@@ -65,7 +65,7 @@ export async function GET(
       groupedData.facultyMembers = positions
         .filter(p => (p.personId as { type?: string }).type === "faculty")
         .map(p => ({ ...p.toObject(), person: p.personId }));
-      
+
       groupedData.studentExecutives = positions
         .filter(p => (p.personId as { type?: string }).type === "student")
         .map(p => ({ ...p.toObject(), person: p.personId }));
@@ -88,7 +88,7 @@ export async function PUT(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session || !["superadmin", "moderator"].includes(session.user.role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -99,11 +99,11 @@ export async function PUT(
 
     const executive = await Executive.findOneAndUpdate(
       { year },
-      { 
-        $set: { 
+      {
+        $set: {
           organizationType: body.organizationType,
           lastModifiedBy: session.user.email
-        } 
+        }
       },
       { new: true }
     );
@@ -116,9 +116,9 @@ export async function PUT(
     if (body.divisions) {
       await OrganizationConfig.findOneAndUpdate(
         { year },
-        { 
+        {
           type: body.organizationType,
-          divisions: body.divisions 
+          divisions: body.divisions
         },
         { upsert: true, new: true }
       );
@@ -141,7 +141,7 @@ export async function DELETE(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session || session.user.role !== "superadmin") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

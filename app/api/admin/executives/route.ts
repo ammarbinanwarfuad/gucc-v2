@@ -10,7 +10,7 @@ import { Position } from "@/models/Position";
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session || !["superadmin", "moderator"].includes(session.user.role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -44,7 +44,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session || !["superadmin", "moderator"].includes(session.user.role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     await dbConnect();
 
     const body = await request.json();
-    
+
     // Validate required fields
     if (!body.year || !body.organizationType) {
       return NextResponse.json(
@@ -75,11 +75,11 @@ export async function POST(request: NextRequest) {
     if (!year) {
       return NextResponse.json({ error: "Year is required" }, { status: 400 });
     }
-    
+
     const executive = await Executive.create({
-      year,
-      organizationType,
-      createdBy: session.user.email
+      year: String(year),
+      organizationType: String(organizationType),
+      createdBy: String(session.user.email)
     });
 
     // Create organization config if not simple
@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
     // If copyFrom is provided, copy positions from that year
     if (body.copyFrom) {
       const sourcePositions = await Position.find({ year: body.copyFrom });
-      
+
       if (sourcePositions.length > 0) {
         const newPositions = sourcePositions.map(pos => ({
           personId: pos.personId,
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
           divisionLabel: pos.divisionLabel,
           displayOrder: pos.displayOrder
         }));
-        
+
         await Position.insertMany(newPositions);
       }
     }
